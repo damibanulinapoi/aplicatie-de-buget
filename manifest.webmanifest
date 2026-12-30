@@ -1,29 +1,40 @@
 {
+  "id": "./",
   "name": "Buget",
   "short_name": "Buget",
-  "description": "Aplicație de buget personal",
-  "start_url": "./index.html",
+  "description": "Bugetul familiei: planificare, tranzacții, fonduri și valoare totală.",
+  "lang": "ro",
+  "dir": "ltr",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#E7E9ED",
-  "theme_color": "#E7E9ED",
-  "lang": "ro",
+  "orientation": "portrait",
+  "background_color": "#26A5E4",
+  "theme_color": "#2AABEE",
+  "categories": [
+    "finance"
+  ],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-maskable.png",
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

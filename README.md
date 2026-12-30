@@ -1,35 +1,23 @@
 # Buget
 
-Aplicație de buget personal (mobile + desktop).
+## Put it online (GitHub Pages)
+1. github.com → **New repository** → name it `buget`, choose **Public** → Create.
+2. **uploading an existing file** → drag in everything from this folder, including the `icons` and `splash` folders → **Commit changes**.
+3. **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save.
+4. After a minute or two the address is `https://YOUR-USERNAME.github.io/buget/`.
 
-## Fișiere
+## Install
+- **Android (Chrome):** open the address → menu ⋮ → **Install app** (or **Add to Home screen** → **Install**).
+- **Computer (Chrome):** open the address → the install icon at the right of the address bar.
+- **iPhone (Safari):** open the address → Share → **Add to Home Screen**.
 
-| Fișier | Rol |
-|--------|-----|
-| `index.html` | Aplicația |
-| `manifest.webmanifest` | Face app-ul instalabil (PWA) |
-| `sw.js` | Service worker – offline + instalare Chrome |
-| `icon-*.png` | Icoane pentru ecranul de start |
+## Move your data
+In your current app: export the CSV. In the installed app: import it.
 
-## Cum o pui pe GitHub
+## Update
+Upload the new `index.html` over the old one. The app picks it up the next time it opens online (close it fully first). Your data stays on the phone.
 
-1. Creează repository-ul (ex. `aplicatie-de-buget`)
-2. Încarcă **toate** fișierele din acest folder (nu doar HTML-ul)
-3. Settings → Pages → Source: **Deploy from a branch** → branch `main` / folder `/ (root)`
-4. După 1–2 minute deschizi link-ul GitHub Pages pe telefon
-
-## Instalare pe telefon (Android / Chrome)
-
-1. Deschide link-ul în Chrome
-2. Meniu (⋮) → **Instalează aplicația** / **Add to Home screen**
-3. Aplicația apare pe ecranul de start, fără bara de browser
-
-## Instalare pe iPhone
-
-1. Deschide link-ul în Safari
-2. Share → **Add to Home Screen**
-
-## Rulare locală
-
-Deschide `index.html` în browser.  
-Pentru testul complet de instalare (PWA) e nevoie de HTTPS (GitHub Pages) sau de un server local (`npx serve .`).
+## Good to know
+- The code is public; your data is not uploaded anywhere. It lives only on each device.
+- Two phones do not sync with each other.
+- Export a CSV now and then as a backup: clearing Chrome's site data deletes the app's data.
