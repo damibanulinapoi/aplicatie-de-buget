@@ -913,7 +913,7 @@ function fixCards(){const OLD={salut:0,generic:0,vbgold:1,maibg:3,maiby:1,maibu:
 const CURN={MDL:'Lei Moldovenești',EUR:'Euro',USD:'Dolari Americani',GBP:'Lira Sterlină',CHF:'Franci Elvețieni',RON:'Lei Românești',UAH:'Hrivne Ucrainene',PLN:'Zloți Polonezi',CZK:'Coroane Cehe',HUF:'Forinți Maghiari',BGN:'Leva Bulgărești',TRY:'Lire Turcești',RUB:'Ruble Rusești',CAD:'Dolari Canadieni',AUD:'Dolari Australieni',JPY:'Yeni Japonezi',CNY:'Yuani Chinezești',SEK:'Coroane Suedeze',NOK:'Coroane Norvegiene',DKK:'Coroane Daneze',AED:'Dirhami Emiratelor',KZT:'Tenge Kazahe',GEL:'Lari Georgieni',ILS:'Șekeli Israelieni',INR:'Rupii Indiene',BRL:'Reali Brazilieni'};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!Array.isArray(S.tx)){let o=null;try{o=JSON.parse((localStorage.getItem('buget-v39')||localStorage.getItem('buget-v38')))}catch(e){}if(o&&Array.isArray(o.tx)){S=o;S.tx.forEach(t=>{if(t.cur==='EUR'&&!t.rate)t.rate=20})}else S=seed()}S.assets=S.assets||[];S.start=S.start||0;
 {const EN={salary:['Salary Net','Salariu Net'],rent:['Rent','Chirie'],util:['Utilities','Utilități'],debt:['Debt','Datorii'],groc:['Groceries','Alimente'],trans:['Transportation','Transport'],health:['Health & Insurances','Sănătate Și Asigurări'],care:['Personal Care','Îngrijire Personală'],house:['Household Upkeep','Întreținerea Locuinței'],subs:['Subscriptions','Abonamente'],shop:['Shopping','Cumpărături'],eat:['Eating Out','Mâncare În Oraș'],out:['Going Out','Ieșiri'],don:['Donations','Donații'],misc:['Miscellaneous','Diverse'],fund:['Emergency Fund','Fond De Urgență']};
- Object.entries(EN).forEach(([k,v])=>{if(S.cats[k]&&S.cats[k][0]===v[0])S.cats[k][0]=v[1]})}if(S.cats.fund&&['Fond De Urgență','Emergency Fund','Fond de Urgență'].includes(S.cats.fund[0]))S.cats.fund[0]='Fond de urgență';S.assets.forEach(a=>{a.name=tcName(a.name)});if(!S.mig)S.mig={};if(!S.mig.ac){S.mig.ac=1;S.groups=[{id:'g1',name:'Bancare',kind:'bank'},{id:'g2',name:'Conturi Bancare Europa',kind:'custom'},{id:'g3',name:'Cash',kind:'cash'}];const A=(id,name,num,cur,group,card,open)=>({id,name,num,cur,group,card,open});S.accts=[A('a1','VB Salut','6659','MDL','g1','salut',36000),A('a2','VB Salary Mastercard','6659','MDL','g1','vbgold',15421.14),A('a3','VB Salary Visa','6659','MDL','g1','vbgold',15421.14),A('a4','Checking','6659','MDL','g1','maibg',15421.14),A('a5','Salary','6659','MDL','g1','maiby',15421.14),A('a6','Maib EUR','6659','EUR','g1','maibg',1105.87),A('a7','Maib USD','6659','USD','g1','maibu',0),A('a8','Revolut','6064','MDL','g2','revolut',15421.14),A('a9','BT Pay','3605','EUR','g2','bt',0),A('a10','Euro','','EUR','g3','',1105.87),A('a11','Dollars','','USD','g3','',1105.87),A('a12','British Pound','','GBP','g3','',500.5),A('a13','Swiss Franc','','CHF','g3','',1105.87)];S.tx.forEach(t=>{const k=(S.cats[t.cat]||[])[3];t.acc=k==='income'?'a5':t.cur==='EUR'?'a6':k==='saving'?'a5':'a1';t.to=''});if(S.cats.transfer&&!S.tx.some(t=>t.cat==='transfer')){const id=Date.now();S.tx.push({id,date:'2026-12-01',cat:'transfer',name:'Salariu → cont curent',amount:5000,cur:'MDL',acc:'a5',to:'a1'},{id,date:'2026-11-20',cat:'transfer',name:'Schimb valutar',amount:2000,cur:'MDL',acc:'a1',to:'a6'});S.tx[S.tx.length-1].id=id+1}}S.rates=S.rates||{};Object.values(S.cats).forEach(c=>{if(c[3]==='saving'&&c[9]==null)c[9]=1});if(!S.mig.tr){if(!S.cats.transfer)S.cats.transfer=['Între Conturi','#26A69A','subs','saving','Transfer către alt cont',0,0,0,0,0];S.mig.tr=1}
+ Object.entries(EN).forEach(([k,v])=>{if(S.cats[k]&&S.cats[k][0]===v[0])S.cats[k][0]=v[1]})}if(S.cats.fund&&['Fond De Urgență','Emergency Fund','Fond de Urgență'].includes(S.cats.fund[0]))S.cats.fund[0]='Fond de urgență';if(!S.mig)S.mig={};if(!S.mig.ac){S.mig.ac=1;S.groups=[{id:'g1',name:'Bancare',kind:'bank'},{id:'g2',name:'Conturi Bancare Europa',kind:'custom'},{id:'g3',name:'Cash',kind:'cash'}];const A=(id,name,num,cur,group,card,open)=>({id,name,num,cur,group,card,open});S.accts=[A('a1','VB Salut','6659','MDL','g1','salut',36000),A('a2','VB Salary Mastercard','6659','MDL','g1','vbgold',15421.14),A('a3','VB Salary Visa','6659','MDL','g1','vbgold',15421.14),A('a4','Checking','6659','MDL','g1','maibg',15421.14),A('a5','Salary','6659','MDL','g1','maiby',15421.14),A('a6','Maib EUR','6659','EUR','g1','maibg',1105.87),A('a7','Maib USD','6659','USD','g1','maibu',0),A('a8','Revolut','6064','MDL','g2','revolut',15421.14),A('a9','BT Pay','3605','EUR','g2','bt',0),A('a10','Euro','','EUR','g3','',1105.87),A('a11','Dollars','','USD','g3','',1105.87),A('a12','British Pound','','GBP','g3','',500.5),A('a13','Swiss Franc','','CHF','g3','',1105.87)];S.tx.forEach(t=>{const k=(S.cats[t.cat]||[])[3];t.acc=k==='income'?'a5':t.cur==='EUR'?'a6':k==='saving'?'a5':'a1';t.to=''});if(S.cats.transfer&&!S.tx.some(t=>t.cat==='transfer')){const id=Date.now();S.tx.push({id,date:'2026-12-01',cat:'transfer',name:'Salariu → cont curent',amount:5000,cur:'MDL',acc:'a5',to:'a1'},{id,date:'2026-11-20',cat:'transfer',name:'Schimb valutar',amount:2000,cur:'MDL',acc:'a1',to:'a6'});S.tx[S.tx.length-1].id=id+1}}S.rates=S.rates||{};Object.values(S.cats).forEach(c=>{if(c[3]==='saving'&&c[9]==null)c[9]=1});if(!S.mig.tr){if(!S.cats.transfer)S.cats.transfer=['Între Conturi','#26A69A','subs','saving','Transfer către alt cont',0,0,0,0,0];S.mig.tr=1}
 /* Currency exchange: what was paid minus what arrived (live rate of that moment, then frozen) is kept as its own small expense, or refund.
    These rows have t.x (the transaction they come from), touch no account and are rebuilt on every save. */
 function fxDst(t){if((t.type!=='trf'&&t.type!=='sav')||!(t.rcv>0))return null;const d=accOf(t.to);return d&&d.cur!==t.cur?d.cur:null}
@@ -966,7 +966,7 @@ const r2=n=>Math.round(n*100)/100;
 const grp=i=>i.replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const CUR={MDL:['lei',1],EUR:['€',20],USD:['$',17.5],GBP:['£',23],CHF:['CHF',21],RON:['RON',4],UAH:['UAH',.42],PLN:['PLN',4.7],CZK:['CZK',.82],HUF:['HUF',.05],BGN:['BGN',10.2],TRY:['TRY',.5],RUB:['RUB',.22],CAD:['CAD',12.5],AUD:['AUD',11.3],JPY:['JPY',.115],CNY:['CNY',2.4],SEK:['SEK',1.8],NOK:['NOK',1.7],DKK:['DKK',2.7],AED:['AED',4.8],KZT:['KZT',.034],GEL:['GEL',6.4],ILS:['ILS',4.8],INR:['INR',.2],BRL:['BRL',3.2]},SYM=c=>(CUR[c]||[c])[0],rateOf=c=>!c||c==='MDL'?1:c==='EUR'?curRate():(S.rates&&S.rates[c])||(CUR[c]||[0,1])[1];
 let RD=0;const NF=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),dec=n=>{const t=NF.format(Math.abs(n));return t.endsWith('.00')?t.slice(0,-3):t};const fmt=(n,cur,sg)=>{n=RD>0?Math.round(n):r2(n);return (n<0?'-':sg&&n>0?'+':'')+SYM(cur||'MDL')+' '+dec(n)}; const num=n=>{n=r2(n);return (n<0?'-':'')+dec(n)}; const money=n=>fmt(n),rt=t=>t.rate||rateOf(t.cur),leiB=t=>r2(t.amount*(t.cur&&t.cur!=='MDL'?rt(t):1)),lei=t=>t.leiv>0?t.leiv:leiB(t);
-const st=(a,p,m)=>p>0?(a>p?(verdict(m||month)==='bad'?'over':'warn'):a/p>=.8?'warn':'ok'):'',scls=(a,p,m)=>({over:'bad',warn:'warn'}[st(a,p,m)]||''),wic=(a,p,m)=>({over:'<i class="wi o"></i>',warn:'<i class="wi"></i>'}[st(a,p,m)]||''); const pct=(a,p)=>p>0?Math.min(100,a/p*100):(a>0?100:0),barCls=(k,a,p,m)=>k==='expense'?(p>0&&a>p?(verdict(m)==='bad'?'over':'warn'):''):k==='income'?'ok':'sv';
+const st=(a,p,m)=>p>0?(a>p?(verdict(m||month)==='bad'?'over':'warn'):a/p>=.8?'warn':'ok'):'',scls=(a,p,m)=>({over:'bad',warn:'warn'}[st(a,p,m)]||''),wic=(a,p,m)=>({over:'<i class="wi o"></i>',warn:'<i class="wi"></i>'}[st(a,p,m)]||''); const pct=(a,p)=>p>0?Math.max(0,Math.min(100,a/p*100)):(a>0?100:0),barCls=(k,a,p,m)=>k==='expense'?(p>0&&a>p?(verdict(m)==='bad'?'over':'warn'):''):k==='income'?'ok':'sv';
 const idx=m=>+m.slice(0,4)*12+ +m.slice(5)-1,ym=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
 const isExpr=v=>{v=String(v).replace(/\s/g,'');return v[0]==='='||v[0]==='('||/[\d.)][+\-*\/×÷−x]/.test(v)};
 const parse=v=>{v=String(v).replace(/\s/g,'');if(isExpr(v))return calc(v.replace(/^=/,''));if(v.includes('.'))v=v.replace(/,/g,'');else if(/,\d{1,2}$/.test(v))v=v.replace(',','.');else v=v.replace(/,/g,'');return Math.round(parseFloat(v)*100)/100};
@@ -1194,7 +1194,7 @@ function picker(){sheet('Alege Luna',`<div class="seg"><button data-a="year" dat
 const firstAcct=()=>S.groups.map(g=>S.accts.find(a=>a.group===g.id)).find(Boolean)||S.accts[0];
 function newForm(type,cat,date){const a=firstAcct(),cur=a?a.cur:'MDL',id0=a?a.id:'';
  const f={type,cat,amount:'',cur,name:'',date,rate:rateOf(cur),acc:'',to:'',who:S.me||0,fd:'',rf:0};
- if(type==='inc')f.to=id0;else if(type==='exp')f.acc=id0;else if(type==='sav'){f.dir='in';f.acc=id0;f.to=id0}else if(type==='trf'){f.from='a:'+id0;f.dest='a:'+((S.accts.find(x=>x.id!==id0)||{}).id||id0)}
+ if(type==='inc')f.to=id0;else if(type==='exp')f.acc=id0;else if(type==='sav'){f.dir='in';f.acc=id0;f.to=id0}else if(type==='trf'){f.from='a:'+id0;f.dest=f.from}
  return f}
 function grab(){const f=form,V=id=>$('#'+id)?$('#'+id).value:undefined,g=(k,id)=>{const v=V(id);if(v!==undefined)f[k]=v};g('amount','fa');g('cur','fc');g('name','fn');g('mer','fm');g('nw','fg');g('fee','ffee');g('rcv','frcv');const r=parse(V('fr'));if(r>0)f.rate=r;g('date','fd');if(V('fbm')!==undefined)f.nx=V('fbm')==='1';
  if(V('ffd')!==undefined)f.fd=V('ffd')||'';if(V('frf')!==undefined)f.rf=V('frf')==='1'?1:0;
@@ -1202,7 +1202,7 @@ function grab(){const f=form,V=id=>$('#'+id)?$('#'+id).value:undefined,g=(k,id)=
  if($('#fk'))g('cat','fk')}
 function editor(){const f=form,ty=f.type;if(ty==='sav')return svEditor();let sc=f.cur,exch=false,dcur='';
  if(ty==='inc'||ty==='exp'){const a0=accOf(ty==='inc'?f.to:f.acc);if(a0)sc=a0.cur}
- if(ty==='trf'){if(f.from&&f.dest&&f.dest[0]!==f.from[0]){if(f.from[0]==='f'){const o=fundOpt('').filter(x=>x.k!=='unalloc');f.dest='f:'+((o.find(x=>x.k!==f.from.slice(2))||o[0]||{}).k||'')}else{const o=S.accts.find(x=>'a:'+x.id!==f.from);f.dest='a:'+(o?o.id:'')}}const fF=(f.from||'')[0]==='f',dF=(f.dest||'')[0]==='f',ln=fF?fundLines(f.from.slice(2),f.id):[];
+ if(ty==='trf'){if((f.from||'')[0]==='a'&&!f.toSet)f.dest=f.from;if(f.from&&f.dest&&f.dest[0]!==f.from[0]){f.toSet=0;if(f.from[0]==='f'){const o=fundOpt('').filter(x=>x.k!=='unalloc');f.dest='f:'+((o.find(x=>x.k!==f.from.slice(2))||o[0]||{}).k||'')}else f.dest=f.from}const fF=(f.from||'')[0]==='f',dF=(f.dest||'')[0]==='f',ln=fF?fundLines(f.from.slice(2),f.id):[];
   if(fF){if(!ln.some(l=>l.acc+'|'+l.cur===f.fha))f.fha=ln[0]?ln[0].acc+'|'+ln[0].cur:'|MDL';sc=f.fha.split('|')[1]||'MDL'}else if((f.from||'')[0]==='s'){const d=accOf((f.dest||'').slice(2));sc=d?d.cur:'MDL'}else{const a=accOf((f.from||'').slice(2));sc=a?a.cur:'MDL'}
   f.cur=sc;if(!dF&&(f.dest||'')[0]!=='s'&&(f.from||'')[0]!=='s'){const d=accOf((f.dest||'').slice(2));dcur=d?d.cur:sc;exch=dcur!==sc}
   if(dF){const o=S.accts.filter(a=>a.cur===sc);if(!f.toSet||!o.some(a=>a.id===f.fta))f.fta=fF&&o.some(a=>a.id===f.fha.split('|')[0])?f.fha.split('|')[0]:((!fF&&o.some(a=>a.id===f.from.slice(2)))?f.from.slice(2):(o[0]?o[0].id:''))}}
@@ -1234,8 +1234,8 @@ const byGroup=(list,opt)=>S.groups.map(g=>{const L=list.filter(a=>a.group===g.id
 function svEditor(){const f=form,k=f.cat,c=S.cats[k]||['Economii'],isF=!!c[9],out=f.dir==='out';
  const an=a=>esc(a.name)+(a.num?' ••'+a.num:''),fld=(l,id,inner)=>`<label class="field"><span>${l}</span><select id="${id}">${inner}</select></label>`,opts=sel=>byGroup(S.accts,a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${an(a)}</option>`);
  const fa0=(firstAcct()||{}).id||'';let mid='',sc='MDL',dc='';const src=sel=>byGroup(S.accts,a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${an(a)} · ${fmt(freeOf(a,f.id),a.cur)}</option>`);
- if(!out){if(!accOf(f.acc))f.acc=fa0;sc=(accOf(f.acc)||{cur:'MDL'}).cur;mid=fld('Din Contul','facc',src(f.acc));if(isF){if(!accOf(f.to))f.to=f.acc;dc=(accOf(f.to)||{cur:sc}).cur;mid+=fld('Pe Contul','fto',opts(f.to))}}
- else if(isF){const L=fundLines(k,f.id);if(!L.some(l=>l.acc===f.acc))f.acc=L[0]?L[0].acc:'';sc=(accOf(f.acc)||{cur:'MDL'}).cur;if(!accOf(f.to))f.to=f.acc||fa0;dc=(accOf(f.to)||{cur:sc}).cur;
+ if(!out){if(!accOf(f.acc))f.acc=fa0;sc=(accOf(f.acc)||{cur:'MDL'}).cur;mid=fld('Din Contul','facc',src(f.acc));if(isF){if(!f.toSet||!accOf(f.to))f.to=f.acc;dc=(accOf(f.to)||{cur:sc}).cur;mid+=fld('Pe Contul','fto',opts(f.to))}}
+ else if(isF){const L=fundLines(k,f.id);if(!L.some(l=>l.acc===f.acc))f.acc=L[0]?L[0].acc:'';sc=(accOf(f.acc)||{cur:'MDL'}).cur;if(!f.toSet||!accOf(f.to))f.to=f.acc||fa0;dc=(accOf(f.to)||{cur:sc}).cur;
   mid=fld('Din Contul','facc',byGroup(S.accts.filter(a=>L.some(l=>l.acc===a.id)),a=>{const l=L.find(l=>l.acc===a.id);return `<option value="${l.acc}" ${l.acc===f.acc?'selected':''}>${accLbl(l.acc)} · ${fmt(l.amt,l.cur)}</option>`})||'<option value="">Fondul nu are bani</option>')+fld('În Contul','fto',opts(f.to))}
  else{if(!accOf(f.to))f.to=fa0;sc=(accOf(f.to)||{cur:'MDL'}).cur;mid=fld('În Contul','fto',opts(f.to))}
  const exch=!!dc&&dc!==sc;form._sc=sc;form._dc=dc;f.cur=sc;
@@ -1262,7 +1262,7 @@ function readForm(){const f=form,ty=f.type,V=id=>$('#'+id)?$('#'+id).value:'';
  else{const a=V('ffrom'),b=V('fdest'),fa=a[0]==='f',fb=b[0]==='f',ha=fa?(V('ffha').split('|')[0]||''):'',ta=fb?V('ffta'):'';
   if(fa!==fb)return err('Între cont și fond se mută din Economii.');
   if(fa&&!V('ffha'))return err('Fondul nu are bani de mutat.');
-  if(!fa){if(a===b)return err('Alege două conturi diferite.');t.cat='transfer';t.acc=a.slice(2);t.to=b.slice(2)}
+  if(!fa){if(a===b)return err('Alege alt cont în „Către”.');t.cat='transfer';t.acc=a.slice(2);t.to=b.slice(2)}
   else{if(a===b&&ha===ta)return err('Alege alt cont sau alt fond.');t.cat='transfer';t.ff=a.slice(2);t.tf=b.slice(2);t.ha=ha;t.ta=ta;if(ha&&ta&&ha!==ta){t.acc=ha;t.to=ta}}}
  {const sa=accOf(t.acc),da=accOf(t.to);if(sa&&da&&t.acc!==t.to&&da.cur!==t.cur){const man=parse(V('frcv'));if(!(man>0))return err('Scrie suma primită în '+SYM(da.cur)+'.');t.rcv=man}}
  if(['inc','exp','sav'].includes(ty)&&V('fbm')==='1')t.bm=nextM(date);
@@ -1309,7 +1309,7 @@ open(v){closeFind();if(!['income','expense','saving','transfer'].includes(v)){se
  cback(){catPick(form.back)},
  nkind(v){nkind=v;$('#ns').value='';segSet($('#nseg'),v);paintCats()},ndate(){try{$('#nd').showPicker()}catch(e){$('#nd').focus()}},
  choose(v){const c=CATS()[v],ty=v==='transfer'?'trf':c[3]==='income'?'inc':c[3]==='expense'?'exp':'sav';form=newForm(ty,v,TODAY);form.back=v==='transfer'?'':c[3];editor();setTimeout(()=>$('#fa')?.focus(),50);refreshRate().then(syncRate)},
- edit(v){const t=S.tx.find(t=>t.id==v);form={...t,nx:!!t.bm,toSet:t.type==='sav'?!!t.to&&t.to!==t.acc:(t.ta||'')!==(t.ha||''),rate0:t.rate,cur0:t.cur,amount:String(t.amount),rate:t.rate||rateOf(t.cur),fd:t.fd||'',rf:t.rf||0};if(t.type==='sav'){if(t.dir==='out'&&!t.acc)form.acc=t.ha||t.to||'';if(!t.to&&t.dir!=='out')form.to=t.acc}else if(t.type==='trf'){form.from=t.ff?'f:'+t.ff:'a:'+t.acc;form.dest=t.ff?'f:'+t.tf:'a:'+t.to;if(t.ff){form.fha=(t.ha||'')+'|'+t.cur;form.fta=t.ta||t.ha||''}}editor()},
+ edit(v){const t=S.tx.find(t=>t.id==v);form={...t,nx:!!t.bm,toSet:t.type==='sav'?!!t.to&&t.to!==t.acc:t.ff?(t.ta||'')!==(t.ha||''):t.to!==t.acc,rate0:t.rate,cur0:t.cur,amount:String(t.amount),rate:t.rate||rateOf(t.cur),fd:t.fd||'',rf:t.rf||0};if(t.type==='sav'){if(t.dir==='out'&&!t.acc)form.acc=t.ha||t.to||'';if(!t.to&&t.dir!=='out')form.to=t.acc}else if(t.type==='trf'){form.from=t.ff?'f:'+t.ff:'a:'+t.acc;form.dest=t.ff?'f:'+t.tf:'a:'+t.to;if(t.ff){form.fha=(t.ha||'')+'|'+t.cur;form.fta=t.ta||t.ha||''}}editor()},
  sdir(v){grab();form.dir=v;editor();refreshRate().then(syncRate)},
  swho(v){form.who=+v;$$('.wb button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))},
  save(){const t=readForm();if(!t)return;{const e=ledgerErr(S.tx,S.tx.filter(x=>x.id!==t.id).concat(t));if(e)return err(e)}
@@ -1442,9 +1442,9 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.c
  const off=()=>{clearTimeout(T);document.removeEventListener('pointermove',pre);document.removeEventListener('pointerup',off);document.removeEventListener('pointercancel',off)},pre=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)off()};
  document.addEventListener('pointermove',pre);document.addEventListener('pointerup',off);document.addEventListener('pointercancel',off);T=setTimeout(()=>{off();startDrag(el,sy)},380)});
 function fresh(){if(!form||!$('#fsv'))return;err('');updNote()}
-document.addEventListener('change',e=>{const i=e.target;if(form&&$('#fsv')&&((form.type==='sav'&&['facc','fto'].includes(i.id))||((form.type==='inc'||form.type==='exp')&&['facc','ffd'].includes(i.id)))){grab();form.rcv='';if(form.type==='sav'){if(i.id==='fto')form.toSet=1;else if(!form.toSet)form.to=form.acc}editor();return}
+document.addEventListener('change',e=>{const i=e.target;if(form&&$('#fsv')&&((form.type==='sav'&&['facc','fto'].includes(i.id))||((form.type==='inc'||form.type==='exp')&&['facc','ffd'].includes(i.id)))){grab();form.rcv='';if(form.type==='sav'){if(i.id==='fto'&&$('#facc'))form.toSet=1}editor();return}
  if(form&&i.id==='ffta')form.toSet=1;
- if(form&&form.type==='trf'&&$('#fsv')&&['ffrom','fdest','ffha'].includes(i.id)){grab();if(i.id==='ffrom'){form.fha='';form.fta='';form.rcv=''}if(i.id==='fdest')form.fta='';if(i.id==='ffha')form.fta='';editor();return}
+ if(form&&form.type==='trf'&&$('#fsv')&&['ffrom','fdest','ffha'].includes(i.id)){grab();if(i.id==='ffrom'){form.fha='';form.rcv=''}if(i.id==='fdest'){form.rcv='';if(form.dest[0]==='a')form.toSet=1}editor();return}
  if(i.id==='fd'&&$('#fdv'))$('#fdv').textContent=short(i.value||TODAY);
  if(form&&['facc','fto','ffrom'].includes(i.id)&&$('#fsv')){const ty=form.type,src=ty==='sav'?(form.dir==='out'?'fto':'facc'):ty==='trf'?'ffrom':'facc';if(i.id===src){const a=accOf(i.value.replace(/^a:/,''));if(a&&$('#fc')){$('#fc').value=a.cur;$('#fc').dispatchEvent(new Event('change',{bubbles:true}))}}}
  if(i.id==='fc'){const r=$('#fr');if(r&&!(form.id&&form.cur===i.value)){r.value=num(rateOf(i.value));r.dataset.touched=''}ratePrev()}
@@ -1633,7 +1633,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLI
  el.value=out;el._pv=out;try{el.setSelectionRange(p,p)}catch(x){}},true);
 function handleBack(){
  if(!$('#sheet').hidden||!$('#menu').hidden||!$('#shade').hidden){close();return true}
- if(accView){if($('#detail').classList.contains('show'))closeDetail();else closeFund();return true}
+ if((accView||assetView)&&$('#fview').classList.contains('show')){if($('#detail').classList.contains('show'))closeDetail();else closeFund();return true}
  const ov=$$('#tranz,#new,#fview,#detail,#prof,#acc,#nw').reverse().find(e=>e.classList.contains('show'));
  if(ov){({tranz:A.tback,new:()=>$('#new').classList.remove('show'),fview:closeFund,detail:closeDetail,prof:()=>A.pclose(),acc:()=>A.aclose(),nw:closeNw})[ov.id]();return true}
  if(cs.on&&(page===1||page===3)){csClose();return true}
@@ -1695,7 +1695,7 @@ function actual(m){const r={income:0,expense:0,saving:0,fd:0,by:{},fdby:{}},ad=(
  else if(t.type==='exp'){const x=t.rf?-v:v;if(t.fd){r.fd=r2(r.fd+x);ad(r.fdby,t.cat,x)}else{r.expense=r2(r.expense+x);ad(r.by,t.cat,x)}}
  else if(t.type==='sav'){const x=t.dir==='out'?-v:r2(v-exOf(t));r.saving=r2(r.saving+x);ad(r.by,t.cat,x)}});return r}
 function nwAt(d){let fa=0;S.tx.forEach(t=>{if(t.date>d)fa+=fundD(t)});const live=d>=TODAY,cash=r2(S.accts.reduce((x,a)=>{let b=accBal(a);S.tx.forEach(t=>{if(t.date>d)b-=accD(t,a)});return x+b*(live?rateOf(a.cur):rateAt(a.cur,d))},0)),funds=d>='9999'?r2(fundsTotal()-fa):fundsAt(d),
- act=S.assets.filter(x=>x.kind!=='debt').reduce((a,x)=>a+x.amount,0),debt=S.assets.filter(x=>x.kind==='debt').reduce((a,x)=>a+x.amount,0);
+ act=S.assets.filter(x=>x.kind!=='debt').reduce((a,x)=>a+assetAt(x,d),0),debt=S.assets.filter(x=>x.kind==='debt').reduce((a,x)=>a+assetAt(x,d),0);
  return {cash:r2(cash-funds),funds,xf:0,act:r2(act),debt:r2(debt),total:r2(cash+act-debt)}}
 function nwSeries(){const ms=S.tx.map(t=>idx(t.date.slice(0,7))),hi=Math.max(idx(NOW),...ms),lo=Math.max(Math.min(idx(NOW),...ms)-1,hi-11),o=[];for(let i=lo;i<=hi;i++){const m=ym(i);o.push({m,v:nwAt(m+'-31').total})}return o}
 function unVal(){return fundVal(holds(),'unalloc')}
@@ -1722,7 +1722,7 @@ function paintHome0Old(){const el=$('#hbody');if(!el)return;const q=hq(),hit=n=>
  const F=fundList().filter(f=>hit(f.c[0])).slice(0,q?20:3),rec=[...S.tx].filter(t=>t.type!=='trf'&&t.type!=='adj'&&hit(catFor(t)[0]+' '+t.name)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,q?30:5);
  el.innerHTML=`<div class="cardb"><div class="k">${pe>0?wic(se,pe)+'Rămas din cheltuieli · '+M[+month.slice(5)-1]:'Cheltuit în '+M[+month.slice(5)-1]}</div><div class="v ${pe>0&&left<0?'bad':pe>0?scls(se,pe):''}">${bigHTML(pe>0?left:se)}</div>${pe>0?`<div class="bar ${st(se,pe)}" style="margin:8px 0 0"><i style="width:${pct(se,pe)}%"></i></div>`:''}<div class="chips"><div>Venituri<b>${fmt(ac.income)}</b></div><div>Cheltuieli<b>${fmt(ac.expense)}</b></div><div>Transferuri<b>${fmt(ac.saving)}</b></div></div></div>`
  +`<button class="cardb" data-a="nw"><img class="chv" src="${IC['chevron-right']}" alt=""><div class="k">Valoare Netă</div><div class="v">${bigHTML(nw.total)}</div><div class="delta ${d>=0?'up':'dn'}">${fmt(d,'MDL',1)} <span>Față de luna trecută</span></div><div class="spark">${chart(ser)}</div></button>`
- +`<div class="sech"><span>Buget vs Real</span><button data-a="tab" data-v="1">Vezi Tot</button></div>`+(bud.length?`<div class="card">${bud.map(b=>`<button class="line row" data-a="tab" data-v="1">${catTile(b.c)}<div class="mid"><div class="t">${esc(b.c[0])}</div><div class="s ${scls(b.a,b.p)}">${wic(b.a,b.p)}${fmt(b.a)} din ${fmt(b.p)}</div><div class="bar ${st(b.a,b.p)}"><i style="width:${pct(b.a,b.p)}%"></i></div></div><div class="pcts ${scls(b.a,b.p)}">${Math.round(b.a/b.p*100)}%</div></button>`).join('')}</div>`:`<div class="card">${emp('cat-cart','Niciun Plan Încă','Setează cheltuielile planificate în Buget.','<button class="btn main" data-a="tab" data-v="1">Deschide Buget</button>')}</div>`)
+ +`<div class="sech"><span>Buget vs Real</span><button data-a="tab" data-v="1">Vezi Tot</button></div>`+(bud.length?`<div class="card">${bud.map(b=>`<button class="line row" data-a="tab" data-v="1">${catTile(b.c)}<div class="mid"><div class="t">${esc(b.c[0])}</div><div class="s ${scls(b.a,b.p)}">${wic(b.a,b.p)}${fmt(b.a)} din ${fmt(b.p)}</div><div class="bar ${st(b.a,b.p)}"><i style="width:${pct(b.a,b.p)}%"></i></div></div><div class="pcts ${scls(b.a,b.p)}">${Math.max(0,Math.round(b.a/b.p*100))}%</div></button>`).join('')}</div>`:`<div class="card">${emp('cat-cart','Niciun Plan Încă','Setează cheltuielile planificate în Buget.','<button class="btn main" data-a="tab" data-v="1">Deschide Buget</button>')}</div>`)
  +(F.length?`<div class="sech"><span>Fonduri</span><button data-a="tab" data-v="3">Vezi Tot</button></div><div class="card">${F.map(f=>fundRow(f)).join('')}</div>`:'')
  +`<div class="sech"><span>Ultimele Tranzacții</span><button data-a="tab" data-v="2">Vezi Toate</button></div>`+(rec.length?`<div class="card">${rec.map(t=>txRow(t,true)).join('')}</div>`:`<div class="card">${emp('cat-bag','Nicio Tranzacție Încă','Adaugă prima tranzacție ca să începi.','<button class="btn main" data-a="plusmenu">Adaugă Tranzacție</button>')}</div>`)}
 const planOf=(m,k)=>Object.entries(S.plan[m]||{}).reduce((a,[c,v])=>a+(CATS()[c]?.[3]===k?v:0),0);
@@ -1757,7 +1757,7 @@ function trkSvg(rows,sel){const W=340,H=176,pl=36,pb=22,pt=8,ph=H-pb-pt,S3=[['i'
  return `<svg class="cht" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
 function paintHome0(){if(hq())return paintHome0Old();const el=$('#hbody');if(!el)return;
  /* Acasă is always about the current month (NOW), whatever month Buget is showing */
- const m=NOW,ac=actual(m),y=m.slice(0,4),dim=new Date(+y,+m.slice(5),0).getDate(),day=+TODAY.slice(8),per=Math.round(day/dim*100),dl=dim-day+1,pe=planOf(m,'expense'),se=ac.expense,left=r2(pe-se),sp=pe>0?Math.round(se/pe*100):0,
+ const m=NOW,ac=actual(m),y=m.slice(0,4),dim=new Date(+y,+m.slice(5),0).getDate(),day=+TODAY.slice(8),per=Math.round(day/dim*100),dl=dim-day+1,pe=planOf(m,'expense'),se=ac.expense,left=r2(pe-se),sp=pe>0?Math.max(0,Math.round(se/pe*100)):0,
   rec=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,3),pl=S.plan[m]||{},
   ub=Object.entries(CATS()).filter(c=>c[1][3]==='expense'&&!(c[0] in HC)&&isActive(c[0],m)&&(pl[c[0]]||0)>0).map(([k,c])=>({c,a:ac.by[k]||0,pv:pl[k]})).sort((x,y)=>y.a/y.pv-x.a/x.pv).slice(0,3);
  const rd=RD;RD=0;let big;try{big=(()=>{let t=fmt(freeNow());if(!t.includes('.'))t+='.00';const k=t.lastIndexOf('.');t=t.slice(0,k)+'<small>'+t.slice(k)+'</small>';return t.replace('lei','<span class="cu">lei</span>')})()}finally{RD=rd}
@@ -1771,7 +1771,7 @@ function paintHome0(){if(hq())return paintHome0Old();const el=$('#hbody');if(!el
   +`<div class="hf"><span>${M[+m.slice(5)-1]} ${y}</span><span>Au rămas ${dl} ${dl===1?'zi':'zile'}</span></div></div>`;
  el.innerHTML=hero+`<div class="hsheet"><div class="hstats">${st('var(--ok)','<svg viewBox="32 390 20 20" aria-hidden="true"><path d="M42 404.571C41.8485 404.571 41.7032 404.511 41.596 404.404C41.4889 404.297 41.4287 404.151 41.4287 404V397.38L38.9765 399.834C38.9234 399.887 38.8604 399.929 38.791 399.958C38.7216 399.986 38.6472 400.001 38.572 400.001C38.4969 400.001 38.4225 399.986 38.3531 399.958C38.2837 399.929 38.2207 399.887 38.1675 399.834C38.1144 399.781 38.0723 399.717 38.0435 399.648C38.0148 399.579 38 399.504 38 399.429C38 399.354 38.0148 399.28 38.0435 399.21C38.0723 399.141 38.1144 399.078 38.1675 399.025L41.5955 395.597C41.6486 395.543 41.7116 395.501 41.781 395.472C41.8504 395.444 41.9249 395.429 42 395.429C42.0751 395.429 42.1496 395.444 42.219 395.472C42.2884 395.501 42.3514 395.543 42.4045 395.597L45.8325 399.025C45.9397 399.132 46 399.277 46 399.429C46 399.581 45.9397 399.726 45.8325 399.834C45.7252 399.941 45.5797 400.001 45.428 400.001C45.2762 400.001 45.1307 399.941 45.0235 399.834L42.5713 397.38V404C42.5713 404.151 42.5111 404.297 42.404 404.404C42.2968 404.511 42.1515 404.571 42 404.571Z" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"/></svg>',ac.income,'Venituri')}${st('var(--err)','<svg viewBox="161.333 390 20 20" aria-hidden="true"><path d="M171 395.429C171.152 395.429 171.297 395.489 171.404 395.596C171.511 395.703 171.571 395.849 171.571 396V402.62L174.023 400.166C174.077 400.113 174.14 400.071 174.209 400.042C174.278 400.014 174.353 399.999 174.428 399.999C174.503 399.999 174.577 400.014 174.647 400.042C174.716 400.071 174.779 400.113 174.832 400.166C174.886 400.219 174.928 400.283 174.956 400.352C174.985 400.421 175 400.496 175 400.571C175 400.646 174.985 400.72 174.956 400.79C174.928 400.859 174.886 400.922 174.832 400.975L171.404 404.403C171.351 404.457 171.288 404.499 171.219 404.528C171.15 404.556 171.075 404.571 171 404.571C170.925 404.571 170.85 404.556 170.781 404.528C170.712 404.499 170.649 404.457 170.596 404.403L167.168 400.975C167.06 400.868 167 400.723 167 400.571C167 400.419 167.06 400.274 167.168 400.166C167.275 400.059 167.42 399.999 167.572 399.999C167.724 399.999 167.869 400.059 167.977 400.166L170.429 402.62V396C170.429 395.849 170.489 395.703 170.596 395.596C170.703 395.489 170.848 395.429 171 395.429Z" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"/></svg>',ac.expense,'Cheltuieli')}${st('var(--acc)','<svg viewBox="290.667 390 20 20" aria-hidden="true"><path d="M297 400H305" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>',ac.saving,'Economii')}</div>`
  +'<div class="hcol">'+sh('Tranzacții Recente',['txopen'])+`<div class="card rcd hcd">${rec.length?rec.map(t=>txRow(t,true)).join(''):emp('cat-bag','Nicio Tranzacție Încă','Adaugă prima tranzacție ca să începi.','<button class="btn main" data-a="plusmenu">Adaugă Tranzacție</button>')}</div>`
- +'</div><div class="hcol">'+sh('Utilizarea Bugetului',['budexp'])+`<div class="card hcd">${ub.length?ub.map(u=>{const p=Math.round(u.a/u.pv*100),c=u.c[1];return `<div class="ur"><div class="uh"><span class="un">${esc(u.c[0])}</span><span class="ua">${wic(u.a,u.pv,m)}<b class="${scls(u.a,u.pv,m)}">${fmt(u.a)}</b> / ${fmt(u.pv).replace(/^lei\s?/,'')}</span></div><div class="ubar" style="--p:${Math.min(100,p)}"><div class="bars"><em></em><i style="background:${c}"></i></div><u style="background:${c}">${p}%</u></div></div>`}).join(''):emp('cat-cart','Niciun Plan Încă','Setează cheltuielile planificate în Buget.','<button class="btn main" data-a="budexp">Deschide Buget</button>')}</div>`
+ +'</div><div class="hcol">'+sh('Utilizarea Bugetului',['budexp'])+`<div class="card hcd">${ub.length?ub.map(u=>{const p=Math.max(0,Math.round(u.a/u.pv*100)),c=u.c[1];return `<div class="ur"><div class="uh"><span class="un">${esc(u.c[0])}</span><span class="ua">${wic(u.a,u.pv,m)}<b class="${scls(u.a,u.pv,m)}">${fmt(u.a)}</b> / ${fmt(u.pv).replace(/^lei\s?/,'')}</span></div><div class="ubar" style="--p:${Math.min(100,p)}"><div class="bars"><em></em><i style="background:${c}"></i></div><u style="background:${c}">${p}%</u></div></div>`}).join(''):emp('cat-cart','Niciun Plan Încă','Setează cheltuielile planificate în Buget.','<button class="btn main" data-a="budexp">Deschide Buget</button>')}</div>`
  +'</div><div class="hcol">'+sh('Plăți Viitoare')+`<div class="card upl hcd">${UPCOMING_DEMO.map(u=>`<div class="line row">${tile(u[4],IC['cat-'+u[0]])}<div class="mid"><div class="t">${u[1]}</div><div class="s">${dd(u[3])}</div></div><div class="amt"><div class="t">${fmt(-u[2],'MDL',1)}</div></div></div>`).join('')}</div><div class="hcn hdemo">Exemplu de afișare, urmează să fie conectat.</div></div></div>`}
 Object.assign(A,{budexp(){close();go(1);A.btab('expense')}});
 (()=>{const sync=()=>{const sc=$('#hbody')&&$('#hbody').closest('.scroll'),tr=$('#track'),h=sc&&sc.querySelector('.hero2');if(!h||DESK.matches){tr.style.setProperty('--hy','0px');$('#app').classList.add('hdk');return}sc.style.setProperty('scroll-timeline','--hs y');const hh=h.offsetHeight;tr.style.setProperty('--hh',hh+'px');tr.style.setProperty('--hy',Math.max(0,hh-sc.scrollTop)+'px');const tp=parseFloat(getComputedStyle($('#htrack h1')).top)-3;$('#app').classList.toggle('hdk',h.getBoundingClientRect().bottom<=tp+88)};
@@ -1885,7 +1885,7 @@ function insights(){const C=CATS(),m=NOW,pm=ym(idx(m)-1),a=actual(m),day=+TODAY.
   h+=`<div class="ins"><div class="it">Venit Cheltuit</div><div class="ir"><div class="iv xl">${r===null?'–':r+'%'}</div><div class="in">${fmt(a.expense)} din ${fmt(a.income)}<br><em class="ipill ${lv[1]}">${lv[0]}</em></div></div><div class="imeter">${r===null?'':`<i style="left:${Math.min(100,Math.max(0,r))}%"></i>`}</div><div class="io">${INFO}${lv[2]}</div></div>`}
  /* monthly budget */
  const plan=planOf(m,'expense');
- if(plan>0){const p=Math.min(100,a.expense/plan*100),left=r2(plan-a.expense),dl=dim(m)-day+1;
+ if(plan>0){const p=Math.max(0,Math.min(100,a.expense/plan*100)),left=r2(plan-a.expense),dl=dim(m)-day+1;
   h+=`<button class="ins tint ${left>=0?'green':verdict(m)==='bad'?'coral':'gold'} ibud" data-a="tab" data-v="1"><div class="it">Buget Lunar · ${mo}</div><div class="iv xl">${fmt(plan)}</div><div class="islide"><i style="width:${p}%"></i><b style="left:${p}%"></b></div><div class="io">${INFO}<span>${left>=0?`Mai ai ${fmt(left)} pentru ${dl===1?'o zi':dl+' zile'}.`:overMsg(m,-left)}</span></div></button>`}
  return h}
 function paintAnalize(){RD++;try{paintAnalize_();if(!S.tx.length){const el=$('#zbody');[...el.children].slice(1).forEach(c=>c.remove());el.insertAdjacentHTML('beforeend','<div class="card">'+emp('cat-bag','Încă Nu Sunt Date','Adaugă tranzacții și vei vedea aici cum evoluează bugetul.','<button class="btn main" data-a="txopen">Deschide Tranzacții</button>')+'</div>')}}finally{RD--}}
@@ -1942,16 +1942,15 @@ function resetPages(i){if(i===shown)return;shown=i;let a=false;if(btab!=='income
  if(filter!=='all'||sort!=='new'||query){filter='all';sort='new';FX={cat:'',per:'all',cur:'all'};query='';paintTx()}}
 let nwView='chart',nwRange='1M',nwTab='asset';
 const PAL=['#EE6521','#4478DD','#C159E3','#E33E3E','#43A047','#F5A524','#26A69A'],PALD=['#F0483E','#F5A524','#B74F4E','#9C5FE0','#E8528B'];
-function tcName(x){return x.replace(/(^|[\s\-/(])([a-zăâîșț])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVs\b/g,'vs')}
 function nwItems(kind){const nw=nwAt('9999'),a=[];
  if(kind==='asset'){a.push({n:'Cont Curent',v:nw.cash,ic:'cat-subs'},{n:'Fonduri',v:nw.funds,ic:'cat-piggy'});if(nw.xf)a.push({n:'Alte Conturi',v:nw.xf,ic:'cat-subs'});S.assets.filter(x=>x.kind!=='debt').forEach(x=>a.push({n:x.name,v:x.amount,ic:'cat-home',id:x.id}))}
  else S.assets.filter(x=>x.kind==='debt').forEach(x=>a.push({n:x.name,v:x.amount,ic:'cat-bag',id:x.id}));
  const pal=kind==='debt'?PALD:PAL,o=((S.ord||{})['nw_'+kind]||{})['0000-00']||[],kx=x=>String(x.id||x.n),ix=x=>{const i=o.indexOf(kx(x));return i<0?1e6:i};return a.map((x,i)=>({...x,c:pal[i%pal.length]})).map((e,i)=>[e,i]).sort((p,q)=>ix(p[0])-ix(q[0])||p[1]-q[1]).map(p=>p[0])}
-function nwRow(x,dot){const inner=`${dot?`<span class="ndot"><i style="--c:${x.c}"></i></span>`:''}<div class="mid"><div class="t">${esc(x.n)}</div></div><div class="amt"><div class="t">${fmt(x.v)}</div></div>`;return x.id?`<button class="line row nt" data-a="nwedit" data-v="${x.id}">${inner}</button>`:`<div class="line row nt" data-v="${esc(x.n)}">${inner}</div>`}
+function nwRow(x,dot){const inner=`${dot?`<span class="ndot"><i style="--c:${x.c}"></i></span>`:''}<div class="mid"><div class="t">${esc(x.n)}</div></div><div class="amt"><div class="t">${fmt(x.v)}</div></div>`;return x.id?`<button class="line row nt" data-a="nwopen" data-v="${x.id}">${inner}</button>`:`<div class="line row nt" data-v="${esc(x.n)}">${inner}</div>`}
 function nwCard(kind,nh){const it=nwItems(kind),tot=r2(it.reduce((a,x)=>a+x.v,0));return `<div class="card nwc${nh?' nohd':''}" data-kind="${kind}">${nh?'':`<div class="nwch"><span class="gic"><img src="${IC[kind==='asset'?'g-up':'g-down']}" alt=""></span><span class="gnm">${kind==='asset'?'Active':'Datorii'}</span><span class="sp"></span><span>${fmt(tot)}</span></div>`}${it.map(x=>nwRow(x,nh)).join('')}${addRow('nwadd',kind==='asset'?'Adaugă Activ':'Adaugă Datorie',kind)}</div>`}
 function nwRangeSeries(r){const dt=s=>new Date(s+'T00:00:00'),end=new Date(Math.max(+dt(TODAY),...S.tx.map(t=>+dt(t.date)))),N=30;let st=new Date(end);
  if(r==='1M')st.setMonth(st.getMonth()-1);else if(r==='6M')st.setMonth(st.getMonth()-6);else if(r==='1Y')st.setFullYear(st.getFullYear()-1);else if(r==='YTD')st=new Date(end.getFullYear(),0,1);
- else{const f=S.tx.length?Math.min(...S.tx.map(t=>+dt(t.date))):+end;st=new Date(Math.min(f,+end-864e5*30))}
+ else{const ds=S.tx.map(t=>t.date).concat(S.assets.flatMap(a=>(a.log||[]).map(e=>e.d))),f=ds.length?Math.min(...ds.map(dt)):+end;st=new Date(Math.min(f,+end-864e5*30))}
  if(+end-+st<864e5*7)st=new Date(+end-864e5*7);
  const o=[];for(let i=0;i<N;i++){const ds=iso(new Date(+st+(+end-+st)*i/(N-1)));o.push({d:ds,v:nwAt(ds).total})}return o}
 function chartFull(ser){const W=412,H=224,P={t:34,b:48},v=ser.map(s=>s.v),mx=Math.max(...v),mn=Math.min(...v),rg=(mx-mn)||1,n=ser.length;
@@ -1977,12 +1976,12 @@ function ringHTML(){const it=nwItems(nwTab),pos=it.filter(x=>x.v>0),sum=pos.redu
 function paintNw(){const nw=nwAt('9999');
  $('#nwacts').innerHTML=['chart','ring'].map(k=>`<button class="vt ${nwView===k?'on':''}" data-a="nwview" data-v="${k}" aria-label="${k==='chart'?'Grafic':'Structură'}"><img src="${IC[k==='chart'?(nwView===k?'view-bars-w':'view-bars'):(nwView===k?'view-donut-w':'view-donut')]}" width="24" height="24" alt=""></button>`).join('');
  $('#nbody').innerHTML=nwView==='chart'?
-  `<div class="nwt"><div class="nh">Valoare Totală</div><div class="nbig" id="nbig">${bigHTML(nw.total)}</div><div class="nc" id="nc">Sold curent</div></div><div class="chartf" id="nwchart" data-noback></div><div class="seg tg white" id="rseg">${segHTML([['1M','1M'],['6M','6M'],['1Y','1Y'],['YTD','YTD'],['Max','Max']],nwRange,'nwrange')}</div>${goalsCard()}${nwCard('asset')}${nwCard('debt')}<div class="note">Activele și datoriile se iau la valoarea de acum în tot graficul. Banii din fonduri rămân în valoarea totală.</div>`
+  `<div class="nwt"><div class="nh">Valoare Totală</div><div class="nbig" id="nbig">${bigHTML(nw.total)}</div><div class="nc" id="nc">Sold curent</div></div><div class="chartf" id="nwchart" data-noback></div><div class="seg tg white" id="rseg">${segHTML([['1M','1M'],['6M','6M'],['1Y','1Y'],['YTD','YTD'],['Max','Max']],nwRange,'nwrange')}</div>${goalsCard()}${nwCard('asset')}${nwCard('debt')}<div class="note">Activele și datoriile apar cu valoarea din fiecare dată. Banii din fonduri rămân în valoarea totală.</div>`
  :`<div id="nwringc">${ringHTML()}</div><div class="seg tg white" id="tseg">${segHTML([['asset','Active'],['debt','Datorii']],nwTab,'nwtab')}</div><div id="nwcardc">${nwCard(nwTab,1)}</div>`;
  if(nwView==='chart')$('#nwchart').innerHTML=chartFull(nwRangeSeries(nwRange))}
 function closeNw(){$('#nw').classList.remove('show')}
 let aform;
-function assetSheet(){const f=aform;sheet((f.id?'Editează ':'Adaugă ')+(f.kind==='debt'?'datoria':'activul'),`<div class="card"><label class="field"><span>Nume</span><input id="an" maxlength="40" value="${esc(f.name)}" placeholder="${f.kind==='debt'?'ex. Credit':'ex. Mașină'}"></label><label class="field"><span>Suma</span><input id="aa" inputmode="decimal" placeholder="0" value="${esc(f.amount)}"><b class="cu">lei</b></label></div><div class="err" id="err"></div><button class="btn main" data-a="nwsave">Salvează</button>${f.id?'<button class="btn del" data-a="nwdel">Șterge</button>':''}`)}
+function assetSheet(){const f=aform,debt=f.kind==='debt';sheet('Adaugă '+(debt?'datoria':'activul'),`<div class="card"><label class="field"><span>Nume</span><input id="an" maxlength="40" value="${esc(f.name)}" placeholder="${debt?'ex. Credit':'ex. Mașină'}"></label><label class="field"><span>Valoare</span><input id="aa" inputmode="decimal" placeholder="0" value=""><b class="cu">lei</b></label>${dIn(TODAY)}</div><div class="err" id="err"></div><button class="btn main" data-a="nwsave">Salvează</button>`)}
 function refreshViews(){paintHome();refreshFund();paintFunds();const f=document.activeElement;if(!(f&&f.closest&&f.closest('#bbody')))paintBudget();if($('#nw').classList.contains('show'))paintNw()}
 function swapAnim(d){['#bbody','#hbody'].forEach(s=>{const b=$(s);b.style.setProperty('--sx',d*24+'px');b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')})}
 function rowBar(inp,k){const c=CATS()[k],row=inp.closest('.line'),a=actual(month).by[k]||0,pv=(S.plan[month]||{})[k]||0,b=row.querySelector('.bar');b.className='bar '+barCls(c[3],a,pv,month);b.firstChild.style.width=pct(a,pv)+'%';row.querySelector('.s').classList.toggle('bad',c[3]==='expense'&&pv>0&&a>pv)}
@@ -1990,10 +1989,8 @@ const keepGoal=()=>{const pl=$('#cpl');if(pl)cform.pl=pl.value;const g=$('#cg');
 Object.assign(A,{
  nw(){nwView='chart';nwRange='1M';nwTab='asset';openOv('#nw','#nbody',paintNw)},nwclose:closeNw,
  nwadd(v){aform={id:null,name:'',kind:v,amount:''};assetSheet()},
- nwedit(v){const a=S.assets.find(x=>x.id==v);if(!a)return;aform={...a,amount:String(a.amount)};assetSheet()},
- nwsave(){const n=tcName($('#an').value.trim()),v=parse($('#aa').value);if(!n){$('#err').textContent='Scrie un nume.';return}if(!(v>=0)){$('#err').textContent='Scrie o sumă validă.';return}
-  if(aform.id)S.assets=S.assets.map(x=>x.id===aform.id?{...x,name:n,amount:v}:x);else S.assets.push({id:Date.now(),name:n,kind:aform.kind,amount:v});save();close();paintNw();toast('Salvat')},
- nwdel(){const s=snap(),id=aform.id;S.assets=S.assets.filter(x=>x.id!==id);save();close();paintNw();toast('Șters',restore(s))},
+ nwsave(){const n=$('#an').value.trim(),v=parse($('#aa').value),d=$('#aD').value;if(!n){$('#err').textContent='Scrie un nume.';return}if(!(v>=0)){$('#err').textContent='Scrie o sumă validă.';return}if(!d||d>TODAY){$('#err').textContent='Alege o dată până azi.';return}
+  S.assets.push({id:Date.now(),name:n,kind:aform.kind,amount:v,log:[{d,v}]});save();close();paintNw()},
  fnew(){cform={k:null,name:'',color:nextCol(),icon:ICS[0],kind:'saving',goal:0,fund:1};catSheet()},
  fadd(v){form=newForm('sav',v,TODAY);editor();setTimeout(()=>$('#fa')?.focus(),50);refreshRate().then(syncRate)},
  
@@ -2126,7 +2123,7 @@ function fundTxRow(t,k){const c=catFor(t),s=fundSgn(t,k),F=x=>S.cats[x]?esc(S.ca
  const tile=t.type==='exp'?catTile(c):catTile(S.cats[k]);
  const cap=[short(t.date),esc(t.name||''),t.type==='trf'?F(t.ff)+' → '+F(t.tf):trLine(t).replace(/^ · /,'')].filter(Boolean).join(' · ');
  return `<button class="line row" data-a="detail" data-v="${t.id}">${tile}<div class="mid"><div class="t">${esc(title)}</div><div class="s">${cap}</div></div><div class="amt"><div class="t ${s>0?'income':'expense'}">${fmt(s*t.amount,t.cur,1)}</div>${t.cur!=='MDL'?`<div class="s">${fmt(s*lei(t),'MDL',1)}</div>`:''}</div></button>`}
-function showFund(k,keep){const f=fundFind(k);if(!f)return;accView=null;$('#fview').classList.remove('accv');const isU=k==='unalloc';fundView=k;const c=f.c,b=$('#fbody2'),sc=b.scrollTop;
+function showFund(k,keep){const f=fundFind(k);if(!f)return;accView=null;assetView=null;$('#fview').classList.remove('accv');const isU=k==='unalloc';fundView=k;const c=f.c,b=$('#fbody2'),sc=b.scrollTop;
  const row=(l,v)=>`<div class="drow"><span>${l}</span><span>${v}</span></div>`;
  const rel=S.tx.filter(t=>(t.type==='sav'&&t.cat===k)||(t.type==='exp'&&t.fd===k)||(t.type==='trf'&&(t.ff===k||t.tf===k))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  const done=f.goal>0&&f.saved>=f.goal,p=f.goal?pct(f.saved,f.goal):0;
@@ -2138,8 +2135,8 @@ ${c[4]?`<div class="card dcard"><div class="drow"><span>Descriere</span></div><d
 <div class="note fnt">Tranzacții</div><div class="card${rel.length?'':' dcard'}">${rel.length?rel.map(t=>fundTxRow(t,k)).join(''):'<div class="drow"><span>Nicio tranzacție încă.</span></div>'}</div>`;
  $('#fttl').textContent=c[0];$('#fttl').classList.remove('on');$('#fmore').style.visibility=isU?'hidden':'';
  if(keep)b.scrollTop=sc;else{b.scrollTop=0;$('#fview').classList.add('show')}}
-function closeFund(){$('#fview').classList.remove('show');fundView=null;accView=null}
-function refreshFund(){if(accView&&$('#fview').classList.contains('show')){if(!accOf(accView))closeFund();else showAcct(accView,true);return}if(!fundView||!$('#fview').classList.contains('show'))return;if(!fundFind(fundView))closeFund();else showFund(fundView,true)}
+function closeFund(){$('#fview').classList.remove('show');fundView=null;accView=null;assetView=null}
+function refreshFund(){if(assetView&&$('#fview').classList.contains('show')){if(!assetOf(assetView))closeFund();else showAsset(assetView,true);return}if(accView&&$('#fview').classList.contains('show')){if(!accOf(accView))closeFund();else showAcct(accView,true);return}if(!fundView||!$('#fview').classList.contains('show'))return;if(!fundFind(fundView))closeFund();else showFund(fundView,true)}
 $('#fbody2').addEventListener('scroll',()=>{const h=$('#fbody2 .hn');if(h)$('#fttl').classList.toggle('on',$('#fbody2').scrollTop>h.offsetTop+h.offsetHeight-56)},{passive:true});
 backSwipe($('#fview'),closeFund);
 Object.assign(A,{fopen(v){showFund(v)},fclose:closeFund,
@@ -2169,6 +2166,7 @@ function buildCSV(){const o=[],sec=(n,h,rows)=>{o.push(csvRow(['#'+n]),csvRow(h)
  sec('order',['kind','month','keys'],Object.entries(S.ord||{}).flatMap(([k,m])=>Object.entries(m).map(([mo,a])=>[k,mo,a.join('|')])));
  sec('transactions',['id','date','type','cat','name','amount','cur','rate','acc','to','fd','rf','dir','ff','tf','ha','ta','who','fee','rcv','mer','nw','xr','bm'],S.tx.filter(t=>!t.x).map(t=>[t.id,t.date,t.type,t.cat,t.name||'',t.amount,t.cur,t.rate||'',t.acc||'',t.to||'',t.fd||'',t.rf?1:0,t.dir||'',t.ff||'',t.tf||'',t.ha||'',t.ta||'',t.who||0,t.fee||'',t.rcv||'',t.mer||'',t.nw||'',t.xr||'',t.bm||'']));
  sec('networth',['id','name','kind','amount'],S.assets.map(a=>[a.id,a.name,a.kind,a.amount]));
+ sec('networthlog',['id','date','amount'],S.assets.flatMap(a=>(a.log||[]).map(e=>[a.id,e.d,e.v])));
  sec('goals',['id','name','amount'],(S.goals||[]).map(g=>[g.id,g.name,g.amount]));
  sec('rates',['cur','rate'],Object.entries(S.rates||{}).map(([c,v])=>[c,v]));
  return o.join('\r\n')}
@@ -2190,6 +2188,7 @@ function readCSV(text){const rows=parseCSV(text),sec={};let cur=null,hdr=null;
  if(sec.ratehist){D.rh={};sec.ratehist.forEach(r=>{if(/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.cur&&N(r.rate)>0)(D.rh[r.date]=D.rh[r.date]||{})[r.cur]=N(r.rate)})}
  if(sec.order){D.ord={};sec.order.forEach(r=>{if(r.kind&&/^\d{4}-\d{2}$/.test(r.month)&&r.keys)(D.ord[r.kind]=D.ord[r.kind]||{})[r.month]=r.keys.split('|')})}
  if(sec.networth)D.assets=sec.networth.filter(r=>r.id&&r.name).map(r=>({id:/^\d+$/.test(r.id)?+r.id:r.id,name:r.name,kind:r.kind==='debt'?'debt':'asset',amount:N(r.amount)}));
+ if(D.assets)D.assets.forEach(a=>{const L=(sec.networthlog||[]).filter(r=>String(r.id)===String(a.id)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r=>({d:r.date,v:N(r.amount)}));if(L.length)a.log=L});
  if(sec.goals)D.goals=sec.goals.filter(r=>r.id&&r.name&&N(r.amount)>0).map(r=>({id:/^\d+$/.test(r.id)?+r.id:r.id,name:r.name,amount:N(r.amount)}));
  if(sec.rates){D.rates={};sec.rates.forEach(r=>{if(r.cur&&N(r.rate)>0)D.rates[r.cur]=N(r.rate)})}
  D.ok=!!(D.tx||D.cats||D.accts||D.plan||D.assets);return D}
@@ -2213,7 +2212,7 @@ function applyImport(D,mode){const sn=snap(),cnt={add:0,upd:0,skip:0},sg=t=>[t.d
  Object.entries(HC).forEach(([k,v])=>{if(!S.cats[k])S.cats[k]=v.slice()});S.cats.transfer[9]=0;S.cats.adjust[9]=0;S.cats.unalloc[9]=0;
  
  if(!S.groups.length)S.groups=[{id:'g1',name:'Bancare',kind:'bank'},{id:'g2',name:'Cash',kind:'cash'}];normGroups();
- S.plan=S.plan||{};S.rates=S.rates||{};fixColors();fixCards();save();close();closeDetail();filter='all';FX={cat:'',per:'all',cur:'all',who:'all'};paintAll();if($('#acc').classList.contains('show'))paintAcc();if($('#prof').classList.contains('show'))paintProf();
+ S.plan=S.plan||{};S.rates=S.rates||{};fixColors();fixCards();S.assets.forEach(normAsset);save();close();closeDetail();filter='all';FX={cat:'',per:'all',cur:'all',who:'all'};paintAll();if($('#acc').classList.contains('show'))paintAcc();if($('#prof').classList.contains('show'))paintProf();
  toast(mode==='replace'?'Datele au fost înlocuite':'Importate: '+cnt.add+' noi'+(cnt.upd?', '+cnt.upd+' actualizate':'')+(cnt.skip?', '+cnt.skip+' sărite':''),restore(sn))}
 A.imode=v=>{if(!impD)return;const D=impD;impD=null;applyImport(D,v)};
 Object.assign(A,{sctab(v){scTab=v;paintAnalize()},goaladd(){goalId=null;goalSheet()},goaledit(v){goalId=+v;goalSheet()},goalsave(){const n=$('#gln').value.trim(),a=parse($('#gla').value);if(!n){$('#err').textContent='Scrie un nume.';return}if(!(a>0)){$('#err').textContent='Scrie o sumă mai mare ca 0.';return}S.goals=S.goals||[];const g=S.goals.find(x=>x.id===goalId);if(g){g.name=n;g.amount=a}else S.goals.push({id:Date.now(),name:n,amount:a});save();close();paintNw();paintAnalize()},goaldel(){const sn=snap();S.goals=S.goals.filter(x=>x.id!==goalId);save();close();paintNw();toast('Obiectiv Șters',restore(sn))}});
@@ -2236,7 +2235,7 @@ Object.assign(A,{
 function pgrab(){S.pn=S.pn.map((n,i)=>{const e=$('#pn'+i);return e?(e.value.trim()||'Persoana '+(i+1)):n})}
 
 Object.assign(A,{
- fmenu(){menu(accView?[['Editează Contul','avedit'],['Corectează Soldul','avcorr']].concat(accLocked(accOf(accView))?[]:[['Șterge Contul','avdel']]):[['Editează Fondul','fedit'],['Șterge Fondul','fdel']],$('#fmore'),true)},
+ fmenu(){const as=assetView&&assetOf(assetView);menu(as?[['Actualizează Valoarea','asupd'],['Editează Numele','asname'],[as.kind==='debt'?'Șterge Datoria':'Șterge Activul','asdel']]:accView?[['Editează Contul','avedit'],['Corectează Soldul','avcorr']].concat(accLocked(accOf(accView))?[]:[['Șterge Contul','avdel']]):[['Editează Fondul','fedit'],['Șterge Fondul','fdel']],$('#fmore'),true)},
  fdel(v){const k=v||fundView,f=fundFind(k);if(!f)return;fundView=k;if(fundLines(k).length){sheet('Fondul Are Bani',`<div class="note">Un fond se poate șterge doar când e gol. Mută mai întâi banii în alt fond sau într-un cont.</div><button class="btn main" data-a="fmoveout">Mută Banii</button><button class="btn" style="background:var(--card)" data-a="close">Închide</button>`);return}
   sheet('Ștergi Fondul?',`<div class="note">Fondul dispare din bugetul lunii curente și al celor următoare. Lunile dinainte și tranzacțiile rămân neschimbate.</div><button class="btn del" data-a="fdel2" data-v="${k}">Șterge Fondul</button><button class="btn" style="background:var(--card)" data-a="close">Anulează</button>`)},
  fdel2(v){const k=v||fundView;if(!k||!S.cats[k]||fundLines(k).length)return;const sn=snap();
@@ -2352,7 +2351,7 @@ Object.assign(A,{hundo(){histGo(UN,RE)},hredo(){histGo(RE,UN)}});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();A.hundo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();A.hredo()}});
 
 /* account view (28) */
-function showAcct(id,keep){const a=accOf(id);if(!a)return;accView=id;fundView=null;const b=$('#fbody2'),sc=b.scrollTop,g=S.groups.find(x=>x.id===a.group),cash=!!g&&g.kind==='cash';
+function showAcct(id,keep){const a=accOf(id);if(!a)return;assetView=null;accView=id;fundView=null;const b=$('#fbody2'),sc=b.scrollTop,g=S.groups.find(x=>x.id===a.group),cash=!!g&&g.kind==='cash';
  const row=(l,v)=>`<div class="drow"><span>${l}</span><span>${v}</span></div>`,H=holdsAcc(),held=[];
  Object.entries(H).forEach(([k,o])=>{if(!(S.cats[k]||[])[9])return;Object.entries(o).forEach(([x,v])=>{const [ac,c]=x.split('|');if(ac===id&&v>0.004)held.push([S.cats[k],v,c])})});
  const bal=accBal(a),rel=S.tx.filter(t=>t.acc===id||t.to===id||t.ha===id||t.ta===id).sort((p,q)=>q.date.localeCompare(p.date)||q.id-p.id);
@@ -2364,6 +2363,35 @@ function showAcct(id,keep){const a=accOf(id);if(!a)return;accView=id;fundView=nu
  $('#fttl').textContent=a.name;$('#fmore').style.visibility='';
  if(keep)b.scrollTop=sc;else{$('#fttl').classList.remove('on');$('#fview').classList.add('accv','show');b.scrollTop=0}}
 Object.assign(A,{aview(v){showAcct(v)},avedit(){close();A.aedit(accView)},avcorr(){close();xform={...accOf(accView)};A.acorr()},avdel(){close();xform={...accOf(accView)};A.adel()}});
+/* every value of an asset or debt is kept with its date; amount = the newest one */
+function normAsset(a){if(!a.log||!a.log.length)a.log=[{d:TODAY,v:a.amount}];a.log.sort((x,y)=>x.d.localeCompare(y.d));a.amount=a.log[a.log.length-1].v;return a}
+function assetAt(a,d){const L=a.log||[];let v=L.length?L[0].v:a.amount;for(const e of L){if(e.d>d)break;v=e.v}return v}
+function assetOf(id){return S.assets.find(a=>a.id==id)}
+var assetView=null,assetEntry=-1;
+const dIn=d=>`<label class="field dfl"><span>Data</span><b id="aDv">${short(d)}</b><input id="aD" type="date" value="${d}" max="${TODAY}" aria-label="Data"></label>`;
+document.addEventListener('input',e=>{if(e.target.id==='aD'&&e.target.value)$('#aDv').textContent=short(e.target.value)});
+const sign=(v,debt)=>`<span style="color:var(--${!v?'grey':(v>0)!==debt?'ok':'err'})">${v>0?'+':''}${fmt(v)}</span>`;
+function showAsset(id,keep){const a=assetOf(id);if(!a)return;assetView=a.id;fundView=null;accView=null;const b=$('#fbody2'),sc=b.scrollTop,debt=a.kind==='debt',L=a.log||[{d:TODAY,v:a.amount}],last=L[L.length-1];
+ const row=(l,v)=>`<div class="drow"><span>${l}</span><span>${v}</span></div>`;
+ const act=(ic,t,fn,red)=>`<button class="line row" data-a="${fn}">${ic}<div class="mid"><div class="t"${red?' style="color:var(--err)"':''}>${t}</div></div></button>`;
+ b.innerHTML=`<div class="hero">${tile(debt?'#F0483E':'#2F9BFF',IC[debt?'cat-bag':'cat-home'])}<div class="hn">${esc(a.name)}</div><div class="bal-n">${bigHTML(a.amount)}</div><div class="hd">${debt?'Datorie':'Activ'} · actualizat ${short(last.d)}</div></div>
+<div class="card dcard">${row('Prima valoare',fmt(L[0].v))}${row('Din '+short(L[0].d),sign(r2(a.amount-L[0].v),debt))}</div>
+<div class="card dact">${act(`<img src="${IC.refresh}" alt="">`,'Actualizează Valoarea','asupd')}${act(pencil,'Editează Numele','asname')}${act(trash,debt?'Șterge Datoria':'Șterge Activul','asdel',1)}</div>
+<div class="note fnt">Istoric</div><div class="card">${L.map((e,i)=>`<button class="line row asl" data-a="asentry" data-v="${i}"><div class="mid"><div class="t">${short(e.d)}</div></div><div class="amt"><div class="t">${fmt(e.v)}</div>${i?`<div class="s">${sign(r2(e.v-L[i-1].v),debt)}</div>`:''}</div></button>`).reverse().join('')}</div>`;
+ $('#fttl').textContent=a.name;$('#fmore').style.visibility='';
+ if(keep)b.scrollTop=sc;else{$('#fttl').classList.remove('on');$('#fview').classList.add('accv','show');b.scrollTop=0}}
+function entrySheet(i){const a=assetOf(assetView);if(!a)return;assetEntry=i;const e=i<0?{d:TODAY,v:a.amount}:a.log[i];
+ sheet(i<0?'Actualizează Valoarea':'Editează Valoarea',`<div class="card"><label class="field"><span>Valoare</span><input id="aa" inputmode="decimal" placeholder="0" value="${num(e.v)}"><b class="cu">lei</b></label>${dIn(e.d)}</div><div class="err" id="err"></div><button class="btn main" data-a="assave">Salvează</button>${i>=0&&a.log.length>1?'<button class="btn del" data-a="asrm">Șterge</button>':''}`);
+ setTimeout(()=>{const x=$('#aa');if(x&&i<0){x.focus();x.select()}},60)}
+function nameSheet(){const a=assetOf(assetView);if(!a)return;sheet('Editează Numele',`<div class="card"><label class="field"><span>Nume</span><input id="an" maxlength="40" value="${esc(a.name)}"></label></div><div class="err" id="err"></div><button class="btn main" data-a="asrename">Salvează</button>`)}
+const asDone=()=>{save();close();showAsset(assetView,true);paintNw()},asUndo=r=>()=>{r();refreshFund();paintNw()};
+Object.assign(A,{nwopen(v){showAsset(v)},asupd(){close();entrySheet(-1)},asentry(v){entrySheet(+v)},asname(){close();nameSheet()},
+ assave(){const a=assetOf(assetView),v=parse($('#aa').value),d=$('#aD').value;if(!(v>=0)){$('#err').textContent='Scrie o sumă validă.';return}if(!d||d>TODAY){$('#err').textContent='Alege o dată până azi.';return}
+  if(assetEntry<0)a.log.push({d,v});else a.log[assetEntry]={d,v};normAsset(a);asDone()},
+ asrm(){const s=snap(),a=assetOf(assetView);a.log.splice(assetEntry,1);normAsset(a);asDone();toast('Șters',asUndo(restore(s)))},
+ asrename(){const n=$('#an').value.trim();if(!n){$('#err').textContent='Scrie un nume.';return}assetOf(assetView).name=n;asDone()},
+ asdel(){close();const s=snap(),id=assetView;S.assets=S.assets.filter(x=>x.id!==id);closeFund();save();paintNw();toast('Șters',asUndo(restore(s)))}});
+S.assets.forEach(normAsset);
 
 /* Cont Curent is calculated, so an old account with that name has to hand its money to a real one (4) */
 const oldCC=()=>S.accts.find(a=>/^cont\s*curent$/i.test(a.name));
