@@ -2515,7 +2515,7 @@ hLast=hsnap2();histBtns();setTimeout(ccCheck,900);
    Local first: the app keeps saving to this device as before. A copy of every record, with the time it was last edited
    (or deleted), lives in one hidden file in the user's own Drive (appDataFolder). Devices merge record by record, newest wins. */
 (()=>{
-const GCID=''; /* Google OAuth client ID (public). Empty = asked once on each device. */
+const GCID='319375594999-idqqlk2p85fp79q91jtgpesbr2m9nnp7.apps.googleusercontent.com'; /* Google OAuth client ID (public) */
 const SKEY='buget-sync',FILE='buget-sync.json',SCOPE='https://www.googleapis.com/auth/drive.appdata',API='https://www.googleapis.com/';
 const LOCAL=['rate','me','haptic','font','lastAcc','remM','psMode','mig','mha','sid'],LISTS=['accts','groups','goals','assets'];
 const load=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}};
@@ -2588,17 +2588,16 @@ function apply(R){applying=true;try{const was=hsnap2();
 
 /* ---- Google sign-in ---- */
 let gsi=null,client=null,state='idle',msg='',asking=null;
-const cid=()=>GCID||M.cid||'';
 const fresh=()=>!!M.tok&&Date.now()<M.exp-60000;
 function loadGsi(){if(window.google&&google.accounts)return Promise.resolve();return gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gsi=null;s.remove();no(new Error('offline'))};document.head.appendChild(s)}))}
 /* must run straight from a tap, or the browser blocks Google's window */
 function signIn(){if(!(window.google&&google.accounts)){set('err','Google nu s-a încărcat. Verifică internetul și atinge din nou.');loadGsi().catch(()=>{});return}
- client=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,hint:M.email||undefined,
+ client=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:SCOPE,hint:M.email||undefined,
   callback:r=>{if(!r||!r.access_token)return set('err','Conectarea nu a reușit.');
    if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return set('err','Bifează permisiunea pentru Google Drive, apoi încearcă din nou.');
    M.tok=r.access_token;M.exp=Date.now()+(+r.expires_in||3600)*1000;M.on=1;delete M.guest;keepM();gate();sync()},
   error_callback:()=>set(M.on?'auth':'idle','')});
- client.requestAccessToken()}
+ client.requestAccessToken(M.email?undefined:{prompt:'select_account'})}
 async function api(path,opt){const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+M.tok,...(opt&&opt.headers)}});
  if(r.status===401){delete M.tok;keepM();throw new Error('auth')}
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive '+r.status+(m?': '+m:''))}
@@ -2612,6 +2611,12 @@ async function writeFile(id,R){const body=JSON.stringify({app:'buget-sync',v:1,r
  return (await api('upload/drive/v3/files?uploadType=multipart&fields=id,version',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
   body:'--'+b+'\r\nContent-Type: '+J+'\r\n\r\n'+JSON.stringify({name:FILE,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: '+J+'\r\n\r\n'+body+'\r\n--'+b+'--'})).json()}
 
+/* ---- another account: put this one's data aside (it comes back when it signs in again) ---- */
+function switchTo(email){const slot=e=>'buget-acc-'+e;let old=null;
+ try{localStorage.setItem(slot(M.owner),JSON.stringify({S,r:M.r,sid:M.sid}));old=JSON.parse(localStorage.getItem(slot(email)))}catch(e){return set('err','Nu am putut schimba contul: memoria telefonului este plină.')}
+ localStorage.setItem(KEY,JSON.stringify(old?old.S:seed()));
+ M.r=old?old.r:undefined;M.sid=old?old.sid:undefined;delete M.ver;delete M.dirty;M.email=M.owner=email;keepM();location.reload()}
+
 /* ---- one sync round ---- */
 let running=null,again=false,timer=0,retry=0;
 const soon=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
@@ -2622,7 +2627,7 @@ function sync(){if(running){again=true;return running}
 async function round(){if(!M.on)return;if(!navigator.onLine)return set('off','');if(!fresh())return set('auth','');
  set('run','');clearTimeout(retry);
  if(!M.email){const u=await (await api('drive/v3/about?fields=user(emailAddress)')).json();const email=u.user.emailAddress;
-  if(M.owner&&M.owner!==email){delete M.r;delete M.ver}M.email=M.owner=email;keepM()}
+  if(M.owner&&M.owner!==email)return switchTo(email);M.email=M.owner=email;keepM()}
  stamp();
  const files=await listFiles(),main=files[0];
  if(M.r&&main&&files.length===1&&M.ver===main.id+':'+main.version&&!M.dirty)return done();
@@ -2665,9 +2670,7 @@ const pill=document.createElement('button');pill.id='syncpill';pill.className='w
 {const st=document.createElement('style');st.textContent='#syncpill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--navb) + 72px);z-index:4;border-radius:var(--r-full);padding:10px 16px;white-space:nowrap;font-size:var(--fs-2);font-weight:500;color:#0780BE}#app.nonav #syncpill{bottom:calc(var(--navb) + 16px)}';document.head.appendChild(st)}
 function set(s,m){state=s;msg=m;$('#gmsg').textContent=s==='err'?m:'';pill.hidden=!(M.on&&(s==='auth'||s==='ask'));paintSett()}
 A.syncnow=()=>{if(state==='ask')return ask();if(!fresh())return signIn();M.ver=undefined;keepM();sync()};
-A.syncsetup=()=>{loadGsi().catch(()=>{});if(cid())return signIn();
- sheet('Conectează Google Drive',`<div class="note">Lipește ID-ul de client din Google Cloud. Îl scrii o singură dată pe fiecare dispozitiv.</div><div class="card"><label class="field"><span>ID client</span><input id="gcid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label></div><div class="note" id="err" style="color:var(--err)"></div><button class="btn main" data-a="syncid">Continuă</button>`)};
-A.syncid=()=>{const v=$('#gcid').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){$('#err').textContent='ID-ul se termină în .apps.googleusercontent.com';return}M.cid=v;keepM();close();signIn()};
+A.syncsetup=()=>signIn();
 A.syncoffask=()=>{sheet('Te Deconectezi?',`<div class="note">${M.on?'Datele rămân pe acest dispozitiv și în Google Drive. Doar sincronizarea se oprește.':'Datele rămân pe acest dispozitiv.'}</div><button class="btn main" data-a="syncoff">Deconectare</button>`)};
 A.syncoff=()=>{delete M.on;delete M.guest;delete M.tok;delete M.exp;delete M.email;delete M.ver;keepM();asking=null;close();A.pclose();go(0);set('idle','');gate()};
 
@@ -2681,7 +2684,7 @@ $('#app').appendChild(door);
 #gate .gbot{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:340px;margin:0 auto}
 #gate button{flex:none;height:52px;border-radius:var(--r-full);font-size:var(--fs-3);font-weight:500}#gate .gmain{background:#fff;color:#0780BE}#gate .galt{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);color:#fff;margin-top:16px}
 #gate small{font-size:var(--fs-1);line-height:16px;margin-top:8px;opacity:.9}#gmsg:not(:empty){margin-bottom:12px;font-size:var(--fs-2);font-weight:500}`;document.head.appendChild(st)}
-function gate(){door.hidden=!!(M.on||M.guest);if(!door.hidden)loadGsi().catch(()=>{})}
+function gate(){door.hidden=!!(M.on||M.guest);if(!M.on)loadGsi().catch(()=>{})}
 A.gategoogle=()=>A.syncsetup();
 A.gateguest=()=>{M.guest=1;keepM();gate()};
 const back=handleBack;handleBack=function(){return !door.hidden&&$('#sheet').hidden?false:back()};
