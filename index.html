@@ -1392,7 +1392,7 @@ function paintProf(){$('#pttl').textContent=NAME();$('#pbody').innerHTML=`<span 
 <div class="card pcard">${prow('budget-selected','#43A047','Pe Scurt',(S.psMode||'track')==='plan'?'Cât voi economisi (plan)':'Cât am economisit (urmărit)','psm')}${prow('appearance','#0088CC','Apariție','','none')}${prow('language','#9C5FE0','Formatare','Limbă, Valută, Formatare','soon')}${prow('key','#43A047','Confidențialitate &amp; Securitate','Parolă, Dispozitive','soon')}${prow('budget-selected','#0088CC','Despre Noi','','soon')}</div>
 <div class="card pcard">${prow('account','#0088CC','Conturi',S.accts.length+' conturi · '+fmt(accTotal(),'MDL'),'accs')}${S.pn.length>1?prow('account','#0088CC','Eu Sunt',PN(S.me),'meask'):''}${prow('account','#9C5FE0','Persoanele',S.pn.join(' · '),'pnames')}</div>
 ${window.syncCard?syncCard():''}<div class="card pcard">${prow('folder','#12A594','Exportă Datele','Fișier CSV cu tot ce ai în aplicație','csvexp')}${prow('copy','#F5761F','Importă Datele','Din fișier CSV','csvimp')}</div>
-<div class="card pcard dng">${window.syncOn&&syncOn()?`<button class="line row" data-a="syncoffask"><span class="ico">${ic('exit','err')}</span><div class="mid"><div class="t neg">Deconectare</div></div></button>`:''}<button class="line row" data-a="wipeask"><span class="ico">${ic('heartbreak','err')}</span><div class="mid"><div class="t neg">Șterge Contul</div></div></button></div>`}
+<div class="card pcard dng"><button class="line row" data-a="syncoffask"><span class="ico">${ic('exit','err')}</span><div class="mid"><div class="t neg">Deconectare</div></div></button><button class="line row" data-a="wipeask"><span class="ico">${ic('heartbreak','err')}</span><div class="mid"><div class="t neg">Șterge Contul</div></div></button></div>`}
 function paintSett(){if($('#prof').classList.contains('show'))paintProf()}
 const accOf=id=>S.accts.find(a=>a.id===id);
 const conv=(t,a)=>t.cur===a.cur?t.amount:r2(lei(t)/rateOf(a.cur));
@@ -2596,7 +2596,7 @@ function signIn(){if(!(window.google&&google.accounts)){set('err','Google nu s-a
  client=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,hint:M.email||undefined,
   callback:r=>{if(!r||!r.access_token)return set('err','Conectarea nu a reușit.');
    if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return set('err','Bifează permisiunea pentru Google Drive, apoi încearcă din nou.');
-   M.tok=r.access_token;M.exp=Date.now()+(+r.expires_in||3600)*1000;M.on=1;keepM();sync()},
+   M.tok=r.access_token;M.exp=Date.now()+(+r.expires_in||3600)*1000;M.on=1;delete M.guest;keepM();gate();sync()},
   error_callback:()=>set(M.on?'auth':'idle','')});
  client.requestAccessToken()}
 async function api(path,opt){const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+M.tok,...(opt&&opt.headers)}});
@@ -2663,13 +2663,28 @@ window.syncCard=()=>`<div class="card pcard">${M.on?prow('cloud','#0088CC','Sinc
 window.syncOn=()=>!!M.on;
 const pill=document.createElement('button');pill.id='syncpill';pill.className='white';pill.dataset.a='syncnow';pill.textContent='Atinge Pentru Sincronizare';pill.hidden=true;$('#app').appendChild(pill);
 {const st=document.createElement('style');st.textContent='#syncpill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--navb) + 72px);z-index:4;border-radius:var(--r-full);padding:10px 16px;white-space:nowrap;font-size:var(--fs-2);font-weight:500;color:#0780BE}#app.nonav #syncpill{bottom:calc(var(--navb) + 16px)}';document.head.appendChild(st)}
-function set(s,m){state=s;msg=m;pill.hidden=!(M.on&&(s==='auth'||s==='ask'));paintSett()}
+function set(s,m){state=s;msg=m;$('#gmsg').textContent=s==='err'?m:'';pill.hidden=!(M.on&&(s==='auth'||s==='ask'));paintSett()}
 A.syncnow=()=>{if(state==='ask')return ask();if(!fresh())return signIn();M.ver=undefined;keepM();sync()};
 A.syncsetup=()=>{loadGsi().catch(()=>{});if(cid())return signIn();
  sheet('Conectează Google Drive',`<div class="note">Lipește ID-ul de client din Google Cloud. Îl scrii o singură dată pe fiecare dispozitiv.</div><div class="card"><label class="field"><span>ID client</span><input id="gcid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label></div><div class="note" id="err" style="color:var(--err)"></div><button class="btn main" data-a="syncid">Continuă</button>`)};
 A.syncid=()=>{const v=$('#gcid').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){$('#err').textContent='ID-ul se termină în .apps.googleusercontent.com';return}M.cid=v;keepM();close();signIn()};
-A.syncoffask=()=>{sheet('Te Deconectezi?','<div class="note">Datele rămân pe acest dispozitiv și în Google Drive. Doar sincronizarea se oprește.</div><button class="btn main" data-a="syncoff">Deconectare</button>')};
-A.syncoff=()=>{delete M.on;delete M.tok;delete M.exp;delete M.email;delete M.ver;keepM();asking=null;close();set('idle','')};
+A.syncoffask=()=>{sheet('Te Deconectezi?',`<div class="note">${M.on?'Datele rămân pe acest dispozitiv și în Google Drive. Doar sincronizarea se oprește.':'Datele rămân pe acest dispozitiv.'}</div><button class="btn main" data-a="syncoff">Deconectare</button>`)};
+A.syncoff=()=>{delete M.on;delete M.guest;delete M.tok;delete M.exp;delete M.email;delete M.ver;keepM();asking=null;close();A.pclose();go(0);set('idle','');gate()};
+
+/* ---- sign-in page: first start and after signing out ---- */
+const door=document.createElement('div');door.id='gate';
+door.innerHTML=`<div class="gtop"><img src="icons/icon.svg" alt=""><h2>Buget</h2><p>Bugetul familiei, mereu la îndemână</p></div><div class="gbot"><p id="gmsg"></p><button class="gmain" data-a="gategoogle">Continuă Cu Google</button><small>Datele se sincronizează prin Google Drive între telefon și calculator.</small><button class="galt" data-a="gateguest">Continuă Ca Oaspete</button><small>Datele rămân doar pe acest dispozitiv. Faci copii manual, prin export CSV.</small></div>`;
+$('#app').appendChild(door);
+{const st=document.createElement('style');st.textContent=`#app:has(#gate:not([hidden])) #shade{z-index:21}#app:has(#gate:not([hidden])) #sheet{z-index:22}
+#gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;overflow-y:auto;background:#26A5E4;color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+#gate .gtop{margin:auto 0;padding:16px 0}#gate .gtop img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.18)}#gate h2{margin:16px 0 4px;font-size:var(--fs-6)}#gate p{margin:0}
+#gate .gbot{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:340px;margin:0 auto}
+#gate button{flex:none;height:52px;border-radius:var(--r-full);font-size:var(--fs-3);font-weight:500}#gate .gmain{background:#fff;color:#0780BE}#gate .galt{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);color:#fff;margin-top:16px}
+#gate small{font-size:var(--fs-1);line-height:16px;margin-top:8px;opacity:.9}#gmsg:not(:empty){margin-bottom:12px;font-size:var(--fs-2);font-weight:500}`;document.head.appendChild(st)}
+function gate(){door.hidden=!!(M.on||M.guest);if(!door.hidden)loadGsi().catch(()=>{})}
+A.gategoogle=()=>A.syncsetup();
+A.gateguest=()=>{M.guest=1;keepM();gate()};
+const back=handleBack;handleBack=function(){return !door.hidden&&$('#sheet').hidden?false:back()};
 
 /* ---- when to sync ---- */
 const prev=window.onSaved;
@@ -2680,7 +2695,7 @@ addEventListener('online',wake);addEventListener('offline',()=>{if(M.on)set('off
 setInterval(()=>{if(!document.hidden&&M.on&&fresh()&&state!=='ask')sync()},45000);
 /* another tab of the app saved: show its data instead of overwriting it later with old data */
 addEventListener('storage',e=>{if(e.key===SKEY){M=load();return}if(e.key!==KEY||!e.newValue)return;try{S=JSON.parse(e.newValue)}catch(x){return}applying=true;try{paintAll()}finally{applying=false}UN=[];RE=[];hLast=hsnap2();histBtns()});
-stamp();wake();
+stamp();gate();wake();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
