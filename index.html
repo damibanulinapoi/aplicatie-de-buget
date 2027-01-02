@@ -1391,8 +1391,8 @@ function paintProf(){$('#pttl').textContent=NAME();$('#pbody').innerHTML=`<span 
 
 <div class="card pcard">${prow('budget-selected','#43A047','Pe Scurt',(S.psMode||'track')==='plan'?'Cât voi economisi (plan)':'Cât am economisit (urmărit)','psm')}${prow('appearance','#0088CC','Apariție','','none')}${prow('language','#9C5FE0','Formatare','Limbă, Valută, Formatare','soon')}${prow('key','#43A047','Confidențialitate &amp; Securitate','Parolă, Dispozitive','soon')}${prow('budget-selected','#0088CC','Despre Noi','','soon')}</div>
 <div class="card pcard">${prow('account','#0088CC','Conturi',S.accts.length+' conturi · '+fmt(accTotal(),'MDL'),'accs')}${S.pn.length>1?prow('account','#0088CC','Eu Sunt',PN(S.me),'meask'):''}${prow('account','#9C5FE0','Persoanele',S.pn.join(' · '),'pnames')}</div>
-<div class="card pcard">${prow('folder','#12A594','Exportă Datele','Fișier CSV cu tot ce ai în aplicație','csvexp')}${prow('copy','#F5761F','Importă Datele','Din fișier CSV','csvimp')}</div>
-<div class="card pcard dng"><button class="line row" data-a="soon"><span class="ico">${ic('exit','err')}</span><div class="mid"><div class="t neg">Deconectare</div></div></button><button class="line row" data-a="wipeask"><span class="ico">${ic('heartbreak','err')}</span><div class="mid"><div class="t neg">Șterge Contul</div></div></button></div>`}
+${window.syncCard?syncCard():''}<div class="card pcard">${prow('folder','#12A594','Exportă Datele','Fișier CSV cu tot ce ai în aplicație','csvexp')}${prow('copy','#F5761F','Importă Datele','Din fișier CSV','csvimp')}</div>
+<div class="card pcard dng">${window.syncOn&&syncOn()?`<button class="line row" data-a="syncoffask"><span class="ico">${ic('exit','err')}</span><div class="mid"><div class="t neg">Deconectare</div></div></button>`:''}<button class="line row" data-a="wipeask"><span class="ico">${ic('heartbreak','err')}</span><div class="mid"><div class="t neg">Șterge Contul</div></div></button></div>`}
 function paintSett(){if($('#prof').classList.contains('show'))paintProf()}
 const accOf=id=>S.accts.find(a=>a.id===id);
 const conv=(t,a)=>t.cur===a.cur?t.amount:r2(lei(t)/rateOf(a.cur));
@@ -2245,7 +2245,7 @@ function applyImport(D,mode){const sn=snap(),cnt={add:0,upd:0,skip:0},sg=t=>[t.d
 A.imode=v=>{if(!impD)return;const D=impD;impD=null;applyImport(D,v)};
 Object.assign(A,{sctab(v){scTab=v;paintAnalize()},goaladd(){goalId=null;goalSheet()},goaledit(v){goalId=+v;goalSheet()},goalsave(){const n=$('#gln').value.trim(),a=parse($('#gla').value);if(!n){$('#err').textContent='Scrie un nume.';return}if(!(a>0)){$('#err').textContent='Scrie o sumă mai mare ca 0.';return}S.goals=S.goals||[];const g=S.goals.find(x=>x.id===goalId);if(g){g.name=n;g.amount=a}else S.goals.push({id:Date.now(),name:n,amount:a});save();close();paintNw();paintAnalize()},goaldel(){const sn=snap();S.goals=S.goals.filter(x=>x.id!==goalId);save();close();paintNw();toast('Obiectiv Șters',restore(sn))}});
 A.fadv=()=>{const e=$('#fadv');if(!e)return;e.hidden=!e.hidden;form.advOpen=!e.hidden;const c=$('#fadvc');if(c)c.style.transform=e.hidden?'':'rotate(180deg)'};
-A.wipeask=()=>{close();setTimeout(()=>sheet('Ștergi Contul?','<div class="note">Se șterg toate datele de pe acest telefon: tranzacții, conturi, categorii, planuri și valoarea netă. Aplicația revine la starea de început, cu categoriile implicite. Nu se poate anula.</div><button class="btn" style="background:var(--card)" data-a="csvexp">Exportă Întâi Datele (CSV)</button><button class="btn del" data-a="wipe">Șterge Tot</button><button class="btn" style="background:var(--card)" data-a="close">Anulează</button>'),260)};
+A.wipeask=()=>{close();setTimeout(()=>sheet('Ștergi Contul?','<div class="note">Se șterg toate datele de pe acest telefon: tranzacții, conturi, categorii, planuri și valoarea netă. Aplicația revine la starea de început, cu categoriile implicite. Nu se poate anula.'+(window.syncOn&&syncOn()?' Copia din Google Drive rămâne, iar la reconectare o poți aduce înapoi.':'')+'</div><button class="btn" style="background:var(--card)" data-a="csvexp">Exportă Întâi Datele (CSV)</button><button class="btn del" data-a="wipe">Șterge Tot</button><button class="btn" style="background:var(--card)" data-a="close">Anulează</button>'),260)};
 A.wipe=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('buget')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 
 /* ---- Fund list filters ---- */
@@ -2509,6 +2509,179 @@ migHa();snapRates();save();try{paintAll()}catch(e){}
 hLast=hsnap2();histBtns();setTimeout(ccCheck,900);
 
 ;(()=>{const sp=document.getElementById('splash');if(!sp)return;if(window.__nosplash){sp.remove();return}const m=document.querySelector('meta[name=theme-color]'),c=m.content;m.content='#2AABEE';setTimeout(()=>{if(m.content==='#2AABEE')m.content=c;sp.classList.add('out');setTimeout(()=>sp.remove(),260)},Math.max(0,900-performance.now()))})();
+</script>
+<script>
+/* ===== Sincronizare cu Google Drive =====
+   Local first: the app keeps saving to this device as before. A copy of every record, with the time it was last edited
+   (or deleted), lives in one hidden file in the user's own Drive (appDataFolder). Devices merge record by record, newest wins. */
+(()=>{
+const GCID=''; /* Google OAuth client ID (public). Empty = asked once on each device. */
+const SKEY='buget-sync',FILE='buget-sync.json',SCOPE='https://www.googleapis.com/auth/drive.appdata',API='https://www.googleapis.com/';
+const LOCAL=['rate','me','haptic','font','lastAcc','remM','psMode','mig','mha','sid'],LISTS=['accts','groups','goals','assets'];
+const load=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}};
+let M=load();
+const keepM=()=>{try{localStorage.setItem(SKEY,JSON.stringify(M))}catch(e){}};
+/* a freshly started app (data erased) must never look like "the user deleted everything" */
+if(M.r&&M.sid!==S.sid){delete M.r;delete M.ver;delete M.dirty;keepM()}
+
+/* ---- data <-> records ---- */
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const hash=v=>{const s=stable(v);let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+function flat(D){const o={};
+ (D.tx||[]).forEach(t=>{if(!t.x)o['tx|'+t.id]=t});
+ LISTS.forEach(n=>{(D[n]||[]).forEach(x=>{if(n!=='assets')return void(o[n+'|'+x.id]=x);const {log,...a}=x;o['assets|'+x.id]=a;const seen={};
+   (log||[]).forEach(e=>{const k=x.id+'|'+e.d+'|'+(e.tx||'');seen[k]=(seen[k]||0)+1;o['alog|'+k+'|'+seen[k]]=e})});
+  if(D[n])o['seq|'+n]=D[n].map(x=>String(x.id))});
+ Object.entries(D.cats||{}).forEach(([k,c])=>o['cats|'+k]=c);o['seq|cats']=Object.keys(D.cats||{});
+ Object.entries(D.plan||{}).forEach(([m,p])=>Object.entries(p).forEach(([k,v])=>o['plan|'+m+'|'+k]=v));
+ Object.entries(D.ord||{}).forEach(([k,p])=>Object.entries(p).forEach(([m,v])=>o['ord|'+k+'|'+m]=v));
+ Object.entries(D.rates||{}).forEach(([c,v])=>o['rates|'+c]=v);
+ Object.entries(D.rh||{}).forEach(([d,p])=>Object.entries(p).forEach(([c,v])=>o['rh|'+d+'|'+c]=v));
+ Object.keys(D).forEach(k=>{if(!['tx','cats','plan','ord','rates','rh',...LISTS,...LOCAL].includes(k)&&D[k]!==undefined)o['k|'+k]=D[k]});
+ return o}
+/* records -> data, keeping this device's own preferences and the order it already shows */
+function build(R){const N=JSON.parse(JSON.stringify(S)),live={};Object.entries(R).forEach(([k,e])=>{if(!e.d)live[k]=JSON.parse(JSON.stringify(e.v))});
+ const of=p=>Object.keys(live).filter(k=>k.startsWith(p+'|')).map(k=>[k.slice(p.length+1),live[k]]);
+ const order=(items,ids)=>{const at=new Map((ids||[]).map((id,i)=>[String(id),i]));return items.map((x,i)=>[x,at.has(String(x.id))?at.get(String(x.id)):1e9+i]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])};
+ N.tx=order(of('tx').map(x=>x[1]),(S.tx||[]).map(t=>t.id));
+ LISTS.forEach(n=>{N[n]=order(of(n).map(x=>x[1]),live['seq|'+n])});
+ const logs=of('alog').map(([k,e])=>{const p=k.split('|');return [p[0],+p[3],e]});
+ N.assets.forEach(a=>{const L=logs.filter(l=>l[0]===String(a.id)).sort((x,y)=>x[2].d.localeCompare(y[2].d)||x[1]-y[1]).map(l=>l[2]);if(L.length)a.log=L});
+ const cats=Object.fromEntries(of('cats'));N.cats={};[...(live['seq|cats']||[]),...Object.keys(cats)].forEach(k=>{if(cats[k])N.cats[k]=cats[k]});
+ N.plan={};of('plan').forEach(([k,v])=>{const [m,c]=k.split('|');(N.plan[m]=N.plan[m]||{})[c]=v});
+ N.ord={};of('ord').forEach(([k,v])=>{const [kd,m]=k.split('|');(N.ord[kd]=N.ord[kd]||{})[m]=v});
+ N.rates=Object.fromEntries(of('rates'));
+ N.rh={};of('rh').forEach(([k,v])=>{const [d,c]=k.split('|');(N.rh[d]=N.rh[d]||{})[c]=v});
+ Object.keys(R).forEach(k=>{if(k.startsWith('k|')){const n=k.slice(2);if(R[k].d)delete N[n];else N[n]=live[k]}});
+ return N}
+
+/* ---- edit times ---- */
+let applying=false,edits=0;
+function stamp(){if(!M.r||applying)return false;const cur=flat(S),now=Date.now();let n=0;
+ for(const k in cur){const h=hash(cur[k]),m=M.r[k];if(!m||m[1]!==h){M.r[k]=[Math.max(now,(m?m[0]:0)+1),h];n++}}
+ for(const k in M.r)if(M.r[k][1]&&!(k in cur)){M.r[k]=[Math.max(now,M.r[k][0]+1),0];n++}
+ if(n){edits++;M.dirty=1;keepM()}return n>0}
+const baseline=()=>{M.r={};const cur=flat(S);for(const k in cur)M.r[k]=[0,hash(cur[k])]};
+function localRecs(){const cur=flat(S),R={};for(const k in M.r){const [t,h]=M.r[k];if(!h)R[k]={t,d:1};else if(k in cur)R[k]={t,v:cur[k]}}return R}
+function merge(a,b,localWinsTie){const R={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{const x=a[k],y=b[k];R[k]=!x?y:!y?x:x.t>y.t?x:y.t>x.t?y:localWinsTie?x:y});
+ /* one device deleted an account or category while another was still using it: keep it */
+ const used=new Set();Object.entries(R).forEach(([k,e])=>{if(e.d||!k.startsWith('tx|'))return;const t=e.v;used.add('cats|'+t.cat);['acc','to','ha','ta'].forEach(f=>{if(t[f])used.add('accts|'+t[f])})});
+ used.forEach(k=>{if(R[k]&&R[k].d){const live=[a[k],b[k]].find(e=>e&&!e.d);if(live)R[k]={t:R[k].t+1,v:live.v}}});
+ return R}
+/* every real edit raises the time, so equal times mean there is nothing new to upload */
+const same=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>b[k]&&a[k].t===b[k].t&&!a[k].d===!b[k].d)};
+const differs=R=>{const cur=flat(S);return Object.keys(R).some(k=>{const e=R[k];if(e.d)return k in cur;if(!(k in cur))return true;
+  if(!k.startsWith('seq|'))return stable(cur[k])!==stable(e.v);
+  /* lists: only the order of what both have matters */
+  const a=new Set(cur[k]),b=new Set(e.v);return stable(cur[k].filter(x=>b.has(x)))!==stable(e.v.filter(x=>a.has(x)))})};
+const hasData=R=>Object.keys(R).some(k=>!R[k].d&&/^(tx|assets|plan|goals)\|/.test(k));
+
+/* ---- put merged data on screen ---- */
+const shown=s=>{const e=$(s);return !!e&&e.classList.contains('show')};
+const busy=()=>!$('#sheet').hidden||!$('#menu').hidden||!$('#toast').hidden||['#new','#detail','#fview','#nw'].some(shown)||selMode||cs.on||!!(document.activeElement&&document.activeElement.matches('input,textarea,select'));
+function apply(R){applying=true;try{const was=hsnap2();
+  S=build(R);S.assets.forEach(normAsset);normGroups();fixColors();fixCards();save();paintAll();paintPills();
+  /* undo must not take back what came from the other device */
+  if(hsnap2()!==was){UN=[];RE=[];hLast=hsnap2();histBtns()}}finally{applying=false}
+ /* remember the merged times; whatever the app tidied up on its own does not count as a new edit */
+ const cur=flat(S);M.r={};for(const k in R)M.r[k]=[R[k].t,R[k].d?0:k in cur?hash(cur[k]):0];for(const k in cur)if(!M.r[k])M.r[k]=[0,hash(cur[k])]}
+
+/* ---- Google sign-in ---- */
+let gsi=null,client=null,state='idle',msg='',asking=null;
+const cid=()=>GCID||M.cid||'';
+const fresh=()=>!!M.tok&&Date.now()<M.exp-60000;
+function loadGsi(){if(window.google&&google.accounts)return Promise.resolve();return gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gsi=null;s.remove();no(new Error('offline'))};document.head.appendChild(s)}))}
+/* must run straight from a tap, or the browser blocks Google's window */
+function signIn(){if(!(window.google&&google.accounts)){set('err','Google nu s-a încărcat. Verifică internetul și atinge din nou.');loadGsi().catch(()=>{});return}
+ client=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,hint:M.email||undefined,
+  callback:r=>{if(!r||!r.access_token)return set('err','Conectarea nu a reușit.');
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return set('err','Bifează permisiunea pentru Google Drive, apoi încearcă din nou.');
+   M.tok=r.access_token;M.exp=Date.now()+(+r.expires_in||3600)*1000;M.on=1;keepM();sync()},
+  error_callback:()=>set(M.on?'auth':'idle','')});
+ client.requestAccessToken()}
+async function api(path,opt){const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+M.tok,...(opt&&opt.headers)}});
+ if(r.status===401){delete M.tok;keepM();throw new Error('auth')}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive '+r.status+(m?': '+m:''))}
+ return r}
+const J='application/json';
+const listFiles=async()=>(await (await api('drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='"+FILE+"'")+'&orderBy=createdTime&fields=files(id,version)')).json()).files||[];
+async function readFile(id){const d=await (await api('drive/v3/files/'+id+'?alt=media')).json();if(!d||d.app!=='buget-sync'||!d.r)throw new Error('Fișierul din Drive nu poate fi citit.');return d.r}
+async function writeFile(id,R){const body=JSON.stringify({app:'buget-sync',v:1,r:R});
+ if(id)return (await api('upload/drive/v3/files/'+id+'?uploadType=media&fields=id,version',{method:'PATCH',headers:{'Content-Type':J},body})).json();
+ const b='buget'+Date.now();
+ return (await api('upload/drive/v3/files?uploadType=multipart&fields=id,version',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
+  body:'--'+b+'\r\nContent-Type: '+J+'\r\n\r\n'+JSON.stringify({name:FILE,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: '+J+'\r\n\r\n'+body+'\r\n--'+b+'--'})).json()}
+
+/* ---- one sync round ---- */
+let running=null,again=false,timer=0,retry=0;
+const soon=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
+function sync(){if(running){again=true;return running}
+ running=(async()=>{try{await round()}catch(e){const m=String(e&&e.message||e);
+    if(m==='auth')set('auth','');else if(!navigator.onLine||e instanceof TypeError)set('off','');else set('err',m)}
+  running=null;if(again){again=false;soon(300)}})();return running}
+async function round(){if(!M.on)return;if(!navigator.onLine)return set('off','');if(!fresh())return set('auth','');
+ set('run','');clearTimeout(retry);
+ if(!M.email){const u=await (await api('drive/v3/about?fields=user(emailAddress)')).json();const email=u.user.emailAddress;
+  if(M.owner&&M.owner!==email){delete M.r;delete M.ver}M.email=M.owner=email;keepM()}
+ stamp();
+ const files=await listFiles(),main=files[0];
+ if(M.r&&main&&files.length===1&&M.ver===main.id+':'+main.version&&!M.dirty)return done();
+ let remote={};for(const f of files)remote=merge(remote,await readFile(f.id));
+ const before=edits;let R,first=false;
+ if(!M.r){ /* first time on this device */
+  S.sid=S.sid||Date.now();M.sid=S.sid;keepM();save();
+  const mine=flat(S),L={};for(const k in mine)L[k]={t:0,v:mine[k]};
+  const here=hasData(L),there=hasData(remote);
+  if(here&&there){asking=remote;set('ask','');if(!busy())ask();return}
+  if(there){if(busy()){retry=setTimeout(sync,2000);return set('wait','')}apply(remote);R=remote}
+  else{baseline();R=merge(L,remote,here);M.dirty=1;first=true}}
+ else{stamp();R=merge(localRecs(),remote,true)}
+ let waiting=false;
+ if(M.r&&differs(R)){if(busy()){waiting=true;retry=setTimeout(sync,2000)}else apply(R)}
+ else if(M.r&&!waiting)for(const k in R){const m=M.r[k];if(!m||m[0]!==R[k].t)M.r[k]=[R[k].t,R[k].d?0:hash(R[k].v)]}
+ keepM();let ver=main&&main.id+':'+main.version;
+ if(first||!main||!same(R,remote)){const w=await writeFile(main&&main.id,R);ver=w.id+':'+w.version}
+ for(const f of files.slice(1))await api('drive/v3/files/'+f.id,{method:'DELETE'});
+ if(waiting)delete M.ver;else M.ver=ver;
+ if(edits===before)delete M.dirty;else again=true;
+ keepM();if(waiting)set('wait','');else done()}
+const done=()=>{M.last=Date.now();keepM();set('ok','')};
+
+/* ---- both sides already hold data: the user decides once ---- */
+const opt=(v,t,s)=>`<button class="line row" data-a="syncfirst" data-v="${v}"><div class="mid"><div class="t">${t}</div><div class="s">${s}</div></div>${chev}</button>`;
+function ask(){if(!asking)return sync();sheet('Ai Date În Două Locuri',`<div class="note">În Drive există deja date, iar pe acest dispozitiv la fel. Ce păstrezi?</div><div class="card">${opt('drive','Datele Din Drive','Înlocuiesc ce este pe acest dispozitiv')}${opt('both','Combină','Păstrează tot din ambele locuri')}</div>`)}
+A.syncfirst=v=>{const remote=asking;asking=null;close();if(!remote)return;S.sid=S.sid||Date.now();M.sid=S.sid;keepM();save();
+ if(v==='drive')apply(remote);else{baseline();apply(merge(localRecs(),remote))}
+ M.dirty=1;delete M.ver;keepM();sync()};
+
+/* ---- screen: Settings rows, reconnect pill, actions ---- */
+IC['cloud-w']='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff"><path d="M19.35 10.04A7.49 7.49 0 0012 4a7.5 7.5 0 00-6.65 4.04A6 6 0 006 20h13a5 5 0 00.35-9.96z"/></svg>');
+const hm=t=>{const d=new Date(t);return (iso(d)===iso(new Date())?'':short(iso(d))+', ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const status=()=>({run:'Se sincronizează…',off:'Offline · se trimite când revine internetul',auth:'Atinge pentru reconectare',ask:'Atinge și alege cum unești datele',wait:'Se actualizează când închizi fereastra',err:msg,
+ ok:'Salvat'+(M.last?' · '+hm(M.last):''),idle:M.last?'Ultima sincronizare '+hm(M.last):'Aceleași date pe telefon și calculator'})[state];
+window.syncCard=()=>`<div class="card pcard">${M.on?prow('cloud','#0088CC','Sincronizează Acum',esc(status()),'syncnow')+`<div class="note">${esc(M.email||'')}</div>`:prow('cloud','#0088CC','Conectează Google Drive',esc(state==='err'?msg:status()),'syncsetup')}</div>`;
+window.syncOn=()=>!!M.on;
+const pill=document.createElement('button');pill.id='syncpill';pill.className='white';pill.dataset.a='syncnow';pill.textContent='Atinge Pentru Sincronizare';pill.hidden=true;$('#app').appendChild(pill);
+{const st=document.createElement('style');st.textContent='#syncpill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--navb) + 72px);z-index:4;border-radius:var(--r-full);padding:10px 16px;white-space:nowrap;font-size:var(--fs-2);font-weight:500;color:#0780BE}#app.nonav #syncpill{bottom:calc(var(--navb) + 16px)}';document.head.appendChild(st)}
+function set(s,m){state=s;msg=m;pill.hidden=!(M.on&&(s==='auth'||s==='ask'));paintSett()}
+A.syncnow=()=>{if(state==='ask')return ask();if(!fresh())return signIn();M.ver=undefined;keepM();sync()};
+A.syncsetup=()=>{loadGsi().catch(()=>{});if(cid())return signIn();
+ sheet('Conectează Google Drive',`<div class="note">Lipește ID-ul de client din Google Cloud. Îl scrii o singură dată pe fiecare dispozitiv.</div><div class="card"><label class="field"><span>ID client</span><input id="gcid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label></div><div class="note" id="err" style="color:var(--err)"></div><button class="btn main" data-a="syncid">Continuă</button>`)};
+A.syncid=()=>{const v=$('#gcid').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){$('#err').textContent='ID-ul se termină în .apps.googleusercontent.com';return}M.cid=v;keepM();close();signIn()};
+A.syncoffask=()=>{sheet('Te Deconectezi?','<div class="note">Datele rămân pe acest dispozitiv și în Google Drive. Doar sincronizarea se oprește.</div><button class="btn main" data-a="syncoff">Deconectare</button>')};
+A.syncoff=()=>{delete M.on;delete M.tok;delete M.exp;delete M.email;delete M.ver;keepM();asking=null;close();set('idle','')};
+
+/* ---- when to sync ---- */
+const prev=window.onSaved;
+window.onSaved=()=>{prev&&prev();if(applying)return;if(stamp()&&M.on)soon(3000)};
+const wake=()=>{if(!M.on)return;loadGsi().catch(()=>{});sync()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();else if(M.on&&M.dirty)sync()});
+addEventListener('online',wake);addEventListener('offline',()=>{if(M.on)set('off','')});
+setInterval(()=>{if(!document.hidden&&M.on&&fresh()&&state!=='ask')sync()},45000);
+/* another tab of the app saved: show its data instead of overwriting it later with old data */
+addEventListener('storage',e=>{if(e.key===SKEY){M=load();return}if(e.key!==KEY||!e.newValue)return;try{S=JSON.parse(e.newValue)}catch(x){return}applying=true;try{paintAll()}finally{applying=false}UN=[];RE=[];hLast=hsnap2();histBtns()});
+stamp();wake();
+})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script></body></html>
